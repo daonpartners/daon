@@ -117,6 +117,20 @@ ul.todo li::before{content:"✓";position:absolute;left:13px;top:10px;color:var(
 .qh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:14px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
 .qh:first-child{border:0;padding-top:0;margin-top:0}
 .qh b{font-size:16px}.qh span{font-size:14px;color:var(--seal);font-weight:700}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.mc{text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+.mc .cap{border:0;padding:0 0 4px;font-size:13px}
+.mc b{display:block;font:800 clamp(30px,8vw,42px)/1.1 "Nanum Myeongjo",serif}
+.mc small{display:block;font-size:13px;color:var(--mute)}
+.mini{display:flex;justify-content:center;gap:6px;margin:8px 0 6px;font:700 14px "Nanum Myeongjo",serif;color:var(--mute)}
+.obar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:0 6px}
+.vs{font:800 30px/1 "Nanum Myeongjo",serif;color:var(--seal);text-align:center}.vs small{font-size:14px}
+.meter{height:10px;border-radius:5px;background:var(--line);margin-top:12px;overflow:hidden}.meter i{display:block;height:100%;background:var(--seal);border-radius:5px}
+.rels{display:grid;gap:6px;margin:10px 0}
+.rels div{padding:8px 12px;border-radius:10px;background:var(--bg);font-size:15px;line-height:1.5}
+.rels b{margin-right:8px;font-size:13px}.rels .good b{color:var(--wood)}.rels .bad b{color:var(--seal)}
+.mm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.mm div{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}.mm b{display:block;font-size:13px;color:var(--mute)}
 .ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 @media(max-width:600px){.rb{padding:0 14px 14px 14px}}
 .ai .cur::after{content:"▍";color:var(--seal);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
@@ -8903,25 +8917,53 @@ function dayList(r,y,m){
 }
 const REL={'정재':'내가 관리하고 챙기는 사람. 실무와 돈 관리를 맡기면 잘 맞아요.','편재':'일을 크게 벌여주는 사람. 영업·확장 담당으로 좋지만 정산은 매달 확인하세요.','식신':'내가 키워주고 먹여주는 관계. 내가 더 퍼주게 되니 역할과 보상을 미리 정하세요.','상관':'내가 아이디어를 주고 상대가 움직이는 관계. 말이 엇갈리기 쉬우니 지시는 글로 남기세요.','정관':'나를 바로잡아 주는 사람. 원칙과 관리를 맡기면 든든해요.','편관':'나를 압박하는 기운이 있는 사람. 주도권 다툼이 생기기 쉬워 결정권을 나눠 두세요.','정인':'나를 도와주고 받쳐주는 사람. 조언자·후원자로 좋은 관계예요.','편인':'다른 시각을 주는 사람. 기획에는 좋지만 실행 속도가 맞는지 확인하세요.','비견':'나와 비슷한 사람. 동등한 동업이 되기 쉬워 몫을 반드시 문서로 나누세요.','겁재':'나와 비슷하지만 내 몫을 가져가기 쉬운 사람. 돈이 얽히는 동업은 특히 신중하게.'};
 
+function chartLite(P){
+  const day=P[2][0],pos=[['년간',P[0][0],1],['년지',P[0][1],0],['월간',P[1][0],1],['월지',P[1][1],0],['일지',P[2][1],0]];
+  if(P[3])pos.push(['시간',P[3][0],1],['시지',P[3][1],0]);
+  const items=pos.map(([n,x,isS])=>({n,ch:isS?STH[x]:BRH[x],ss:sipsin(day,isS?x:BRM[x])}));
+  const g=[0,0,0,0,0];items.forEach(it=>g[grpOf(it.ss)]++);
+  let sup=0,tot=0;items.forEach(it=>{const w=it.n==='월지'?2:1;tot+=w;if(grpOf(it.ss)===0||grpOf(it.ss)===4)sup+=w});
+  const ratio=sup/tot,strong=ratio>=0.55?'강한 편(신강)':ratio<=0.4?'약한 편(신약)':'중간(중화)';
+  const cnt=[0,0,0,0,0];P.forEach(p=>{if(p){cnt[sE(p[0])]++;cnt[BRE[p[1]]]++}});
+  return {items,g,ratio,strong,cnt};
+}
 function gunghap(r,v2){
   let sy=v2.y,sm=v2.m,sd=v2.d;
-  if(v2.cal==='lunar'){const s=Lunar.fromYmd(v2.y,v2.m,v2.d).getSolar();sy=s.getYear();sm=s.getMonth();sd=s.getDay()}
+  if(v2.cal==='lunar'){const s=Lunar.fromYmd(v2.y,v2.leap?-v2.m:v2.m,v2.d).getSolar();sy=s.getYear();sm=s.getMonth();sd=s.getDay()}
   const e=Solar.fromYmdHms(sy,sm,sd,12,0,0).getLunar().getEightChar();
-  const P2=[gzOf(e,'getYear'),gzOf(e,'getMonth'),gzOf(e,'getDay')];
-  const a=r.P[2],b=P2[2],ss=sipsin(a[0],b[0]);
-  let sc=0;const pts=[];
-  if(Math.abs(a[0]-b[0])===5){sc+=2;pts.push(`일간 ${STH[a[0]]}·${STH[b[0]]}이 서로 끌어당기는 합이에요. 처음부터 손발이 잘 맞아요.`)}
-  if(HAP6[a[1]]===b[1]){sc+=2;pts.push(`일지 ${BRH[a[1]]}·${BRH[b[1]]}이 합이라 현장 호흡이 좋아요.`)}
-  if(chung(a[1],b[1])){sc-=2;pts.push(`일지 ${BRH[a[1]]}·${BRH[b[1]]}이 부딪히는 충이에요. 일하는 방식·시간대가 달라 마찰이 잦을 수 있어요.`)}
-  const cnt=[0,0,0,0,0];r.P.forEach(p=>{if(p){cnt[sE(p[0])]++;cnt[BRE[p[1]]]++}});
-  const c2=[0,0,0,0,0];P2.forEach(p=>{c2[sE(p[0])]++;c2[BRE[p[1]]]++});
-  const fill=cnt.map((c,i)=>c===0&&c2[i]>0?EL[i]:null).filter(Boolean);
-  if(fill.length){sc+=1;pts.push(`내 사주에 비어 있는 ${fill.join('·')} 기운을 상대가 채워줘요.`)}
+  const P2=[gzOf(e,'getYear'),gzOf(e,'getMonth'),gzOf(e,'getDay'),null];
+  const a=r.P[2],b=P2[2],ss=sipsin(a[0],b[0]),ss2=sipsin(b[0],a[0]);
+  const me=chartLite(r.P),you=chartLite(P2);
+  let sc=0;const pts=[],rel=[];
+  if(Math.abs(a[0]-b[0])===5){sc+=2;rel.push({t:'good',k:'일간 합',d:`${STH[a[0]]}·${STH[b[0]]}이 서로 끌어당겨요`});}
+  if(HAP6[a[1]]===b[1]){sc+=2;rel.push({t:'good',k:'일지 합',d:`${BRH[a[1]]}·${BRH[b[1]]} 현장 호흡이 맞아요`});}
+  if(chung(a[1],b[1])){sc-=2;rel.push({t:'bad',k:'일지 충',d:`${BRH[a[1]]}·${BRH[b[1]]} 일하는 방식이 부딪혀요`});}
+  if(HAP6[r.P[0][1]]===P2[0][1])rel.push({t:'good',k:'년지 합',d:`${BRH[r.P[0][1]]}·${BRH[P2[0][1]]} 기본 성향이 통해요`});
+  if(chung(r.P[0][1],P2[0][1]))rel.push({t:'bad',k:'년지 충',d:`${BRH[r.P[0][1]]}·${BRH[P2[0][1]]} 살아온 방식이 달라요`});
+  const fillMe=me.cnt.map((c,i)=>c===0&&you.cnt[i]>0?EL[i]:null).filter(Boolean);
+  const fillYou=you.cnt.map((c,i)=>c===0&&me.cnt[i]>0?EL[i]:null).filter(Boolean);
+  if(fillMe.length){sc+=1;rel.push({t:'good',k:'오행 보완',d:`내게 없는 ${fillMe.join('·')}을 상대가 채워요`});}
+  if(fillYou.length)rel.push({t:'good',k:'오행 보완',d:`상대에게 없는 ${fillYou.join('·')}을 내가 채워요`});
   if(SCORE[ss]>=2)sc+=1;if(ss==='겁재'||ss==='편관')sc-=1;
+  const pct=Math.max(25,Math.min(95,Math.round(55+sc*7)));
   const vd=sc>=3?'함께 일하기 좋은 조합':sc>=1?'역할을 나누면 잘 맞는 조합':sc>=0?'규칙을 정해두면 무난한 조합':'돈 문제는 특히 문서로 정리해야 하는 조합';
-  return {P2,ss,vd,pts,solar:`${sy}.${sm}.${sd}`};
+  const m1=monthly(r),m2=monthly({P:P2});
+  const months=m1.map((x,i)=>({m:x.m,y:x.y,a:x.sc,b:m2[i].sc,ch:x.ch||m2[i].ch}));
+  return {P2,ss,ss2,vd,pct,sc,rel,me,you,fillMe,fillYou,months,solar:`${sy}.${sm}.${sd}`};
 }
-
+function matchText(r,v,g,relType){
+  const L=[sajuText(r,v),'',`[상대] 관계: ${relType} / 양력 생일 ${g.solar} / 태어난 시간 모름(시주 없음)`];
+  const pn=['년주','월주','일주'];
+  L.push('상대 원국: '+g.P2.slice(0,3).map((p,i)=>`${pn[i]} ${STH[p[0]]}${BRH[p[1]]}`).join(', '));
+  L.push(`상대 일간: ${STH[g.P2[2][0]]}(${EL[sE(g.P2[2][0])]})`);
+  L.push('상대 십신(상대 일간 기준): '+g.you.items.map(it=>`${it.n} ${it.ch}=${it.ss}`).join(', '));
+  L.push('상대 오행 수: '+g.you.cnt.map((c,i)=>`${EL[i]}${c}`).join(' ')+' / 십신 묶음: '+g.you.g.map((c,i)=>`${GRP[i]}${c}`).join(' ')+` / 신강약(간이): ${g.you.strong}`);
+  L.push('',`[두 사람 관계] 상대 일간은 나에게 ${g.ss}, 나는 상대에게 ${g.ss2}`);
+  L.push('합·충·보완: '+(g.rel.map(x=>`${x.k}(${x.d})`).join('; ')||'특별한 합·충 없음'));
+  L.push(`간이 궁합 점수(화면 표시): ${g.pct}점`);
+  L.push('2027년 월별 점수(0~3, 나/상대): '+g.months.map(x=>`${x.m}월 ${x.a}/${x.b}${x.ch?' 충':''}`).join('; '));
+  return L.join('\n');
+}
 function renderPaid(r){
   const P=$('paid');
   if(location.hash!=='#preview'){
@@ -8955,24 +8997,37 @@ function renderPaid(r){
     <p class="note">내 일지·년지와 부딪히는 날은 뺐어요. 손 없는 날·요일 같은 다른 기준은 따로 챙기세요.</p>
 
     <h3 class="sub">동업자·직원과 일 궁합</h3>
+    <p class="note" style="margin:0 0 10px">상대 생일을 넣으면 두 사람의 사주를 나란히 놓고, 돈·역할·2027년 함께 갈 달까지 AI가 풀어드려요.</p>
+    <label style="margin-bottom:8px">상대와 관계<select id="p_rel"><option>동업자</option><option>직원</option><option>거래처</option><option>함께 장사하는 가족·배우자</option></select></label>
     <form class="pf" id="pf" novalidate>
       <select id="p_cal" aria-label="달력"><option value="solar">양력</option><option value="lunar">음력</option></select>
       <input id="p_y" inputmode="numeric" placeholder="1980" aria-label="상대 태어난 해" maxlength="4">
       <input id="p_m" inputmode="numeric" placeholder="3" aria-label="월" maxlength="2">
       <input id="p_d" inputmode="numeric" placeholder="21" aria-label="일" maxlength="2">
     </form>
-    <button class="btn ghost" type="button" id="p_go" style="width:100%">상대와 궁합 보기</button>
+    <button class="btn" type="button" id="p_go" style="width:100%">궁합 보기</button>
     <p class="err" id="p_err"></p>
-    <div class="card" id="p_out" style="display:none"></div>`;
+    <div id="p_out" style="display:none"></div>
+    <div class="card ai" id="p_ai" style="display:none;margin-top:12px"></div>`;
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
   $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
   $('tk_m').addEventListener('change',e=>{const[y,m]=e.target.value.split('-').map(Number);$('tk_out').innerHTML=dayList(r,y,m)});
-  $('p_go').addEventListener('click',()=>{
-    const n=id=>parseInt($(id).value,10),v2={cal:$('p_cal').value,y:n('p_y'),m:n('p_m'),d:n('p_d')};
+  $('p_go').addEventListener('click',e=>{
+    const btn=e.currentTarget,n=id=>parseInt($(id).value,10),v2={cal:$('p_cal').value,y:n('p_y'),m:n('p_m'),d:n('p_d')},relType=$('p_rel').value;
     if(!(v2.y>=1920&&v2.y<=2025&&v2.m>=1&&v2.m<=12&&v2.d>=1&&v2.d<=31)){$('p_err').textContent='상대 생년월일을 다시 확인해주세요.';return}
-    try{const g=gunghap(r,v2);$('p_err').textContent='';const o=$('p_out');o.style.display='block';
-      o.innerHTML=`<p class="verdict">${g.vd}</p><p><span class="tag">상대 일간 ${STH[g.P2[2][0]]}${ELH[sE(g.P2[2][0])]}</span><span class="tag">나에게 ${g.ss}</span></p><p>${REL[g.ss]}</p>${g.pts.map(t=>`<p>· ${t}</p>`).join('')}<p class="note">상대 생일은 양력 ${g.solar} 기준, 태어난 시간 없이 봤어요.</p>`;
-    }catch(x){$('p_err').textContent='날짜를 다시 확인해주세요.'}
+    let g;try{g=gunghap(r,v2)}catch(x){$('p_err').textContent='날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지 확인해주세요.';return}
+    $('p_err').textContent='';const o=$('p_out');o.style.display='block';
+    const pill=(P,lab,c)=>`<div class="mc"><div class="cap">${lab}</div><b style="color:var(${ELC[sE(P[2][0])]})">${STH[P[2][0]]}${BRH[P[2][1]]}</b><small>일주 · ${EL[sE(P[2][0])]} 일간</small><div class="mini">${P.slice(0,3).map(p=>`<span>${STH[p[0]]}${BRH[p[1]]}</span>`).join('')}</div><div class="obar">${c.map((x,i)=>`<i title="${EL[i]} ${x}" style="flex:${x||0.15};background:var(${ELC[i]});opacity:${x?1:.25}"></i>`).join('')}</div></div>`;
+    const good=g.months.filter(x=>x.a>=2&&x.b>=2&&!x.ch).map(x=>x.m+'월'),bad=g.months.filter(x=>(x.a===0||x.b===0||x.ch)).map(x=>x.m+'월');
+    o.innerHTML=`<div class="card"><div class="duo">${pill(r.P,'나',g.me.cnt)}<div class="vs">${g.pct}<small>점</small></div>${pill(g.P2,relType,g.you.cnt)}</div>
+      <div class="meter"><i style="width:${g.pct}%"></i></div>
+      <p class="verdict" style="margin-top:12px">${g.vd}</p>
+      <p><span class="tag">상대는 나에게 ${g.ss}</span><span class="tag">나는 상대에게 ${g.ss2}</span></p>
+      <p>${REL[g.ss]}</p>
+      <div class="rels">${g.rel.map(x=>`<div class="${x.t}"><b>${x.k}</b>${x.d}</div>`).join('')||'<div><b>합·충</b>두 사람 사이에 특별한 합·충은 없어요</div>'}</div>
+      <div class="mm"><div><b>함께 밀 달</b>${good.join(', ')||'뚜렷한 달 없음'}</div><div><b>조심할 달</b>${bad.join(', ')||'없음'}</div></div>
+      <p class="note">상대 생일은 양력 ${g.solar} 기준, 태어난 시간 없이 봤어요. 점수는 합·충·오행 보완으로 낸 참고 점수예요.</p></div>`;
+    runAI(r,r.v,'match',relType,$('p_ai'),btn,matchText(r,r.v,g,relType));
   });
 }
 let lastR=null;
@@ -9054,26 +9109,26 @@ function renderAI(t,done,mode){
   if(mode==='ask')return `<div class="ans">${blocks(t.split('\n'))}</div>`;
   const parts=t.split(/^## /m),pre=parts.shift();
   let h=pre.trim()?blocks(pre.split('\n')):'';
-  if(parts.length>1)h+=`<nav class="toc">${parts.map((p,i)=>`<a href="#rs${i}" data-i="${i}">${i+1}. ${esc(p.split('\n')[0].trim())}</a>`).join('')}</nav>`;
+  if(parts.length>1)h+=`<nav class="toc">${parts.map((p,i)=>`<a href="#${mode}-rs${i}" data-i="${i}">${i+1}. ${esc(p.split('\n')[0].trim())}</a>`).join('')}</nav>`;
   h+=parts.map((p,i)=>{
     const ls=p.split('\n'),title=ls.shift().trim(),key=(ls.find(x=>x.trim().startsWith('> '))||'').trim().slice(2);
     const body=blocks(ls);
     const open=!done||i===0;
-    return `<details class="rs" id="rs${i}"${open?' open':''}><summary><em>${i+1}</em><span><b>${esc(title)}</b>${key?`<small>${esc(key)}</small>`:''}</span></summary><div class="rb">${body}</div></details>`;
+    return `<details class="rs" id="${mode}-rs${i}"${open?' open':''}><summary><em>${i+1}</em><span><b>${esc(title)}</b>${key?`<small>${esc(key)}</small>`:''}</span></summary><div class="rb">${body}</div></details>`;
   }).join('');
   if(done&&parts.length>1)h+=`<button class="btn ghost" type="button" data-all="1" style="width:100%;margin-top:10px">모든 장 펼치기</button>`;
   return h;
 }
-async function runAI(r,v,mode,q,out,btn){
-  btn.disabled=true;const label=btn.textContent;btn.textContent='풀이 쓰는 중…';
-  out.style.display='block';out.innerHTML='<p class="note cur">사주를 펼쳐 보는 중이에요</p>';
+async function runAI(r,v,mode,q,out,btn,text){
+  btn.disabled=true;const label=btn.textContent;btn.textContent=mode==='match'?'AI 궁합 풀이 쓰는 중…':'풀이 쓰는 중…';
+  out.style.display='block';out.innerHTML=`<p class="note cur">${mode==='match'?'두 사람 사주를 나란히 펼쳐 보는 중이에요':'사주를 펼쳐 보는 중이에요'}</p>`;
   try{
-    const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,saju:{text:sajuText(r,v)}})});
+    const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,saju:{text:text||sajuText(r,v)}})});
     if(!res.ok||!res.body){let m='AI 풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
     const rd=res.body.getReader(),dc=new TextDecoder();let t='';
     for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=renderAI(t,false,mode);const ps=out.querySelectorAll('p,li,.key,.qh');const last=ps[ps.length-1];if(last)last.classList.add('cur')}
     out.innerHTML=t.trim()?renderAI(t,true,mode):'<p class="err">빈 답이 왔어요. 다시 시도해 주세요.</p>';
-    out.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=document.getElementById('rs'+a.dataset.i);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}));
+    out.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=document.getElementById(a.getAttribute('href').slice(1));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}));
     const all=out.querySelector('[data-all]');if(all)all.addEventListener('click',()=>{const ds=out.querySelectorAll('details.rs'),op=[...ds].every(d=>d.open);ds.forEach(d=>d.open=!op);all.textContent=op?'모든 장 펼치기':'모든 장 접기'});
   }catch(x){out.innerHTML='<p class="err">연결이 끊겼어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>'}
   finally{btn.disabled=false;btn.textContent=label}
