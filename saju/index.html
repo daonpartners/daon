@@ -148,6 +148,57 @@ html{scroll-padding-top:64px}
 .totop small{display:block;font-size:10px;font-weight:500;margin-top:2px}
 footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
 footer .biz{margin:12px 0 0}footer a{color:inherit}
+
+[hidden]{display:none!important}
+/* ── 첫 화면(히어로): 먹빛→주홍 바탕, 금빛 기운이 위로 솟는 연출 ── */
+.hero{position:relative;overflow:hidden;color:#fff7ea;background:radial-gradient(120% 90% at 80% 0%,#e0482f 0%,rgba(224,72,47,0) 55%),radial-gradient(90% 80% at 0% 100%,#7a1712 0%,rgba(122,23,18,0) 60%),linear-gradient(160deg,#1a0d0b 0%,#3a110d 45%,#8f1f16 100%);padding:clamp(28px,6vw,64px) max(5vw,16px) clamp(36px,7vw,72px)}
+.hin{position:relative;z-index:2;max-width:720px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.04em;color:#ffd98a;border:1px solid rgba(255,217,138,.45);border-radius:99px;padding:5px 12px;background:rgba(0,0,0,.18)}
+.eyebrow b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;background:#ffd98a;color:#8f1f16;font:800 12px/1 "Nanum Myeongjo",serif}
+.hq{margin:22px 0 10px;font:700 clamp(19px,4.4vw,26px)/1.35 "Noto Sans KR",sans-serif;color:#fff3df;min-height:1.4em;display:flex;align-items:center;gap:10px}
+.hq::before{content:"Q";flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffd76a;color:#8f1f16;font:800 16px/1 "Noto Sans KR",sans-serif}
+.hq span{display:block;transition:opacity .45s,transform .45s}
+.hq span.out{opacity:0;transform:translateY(-10px)}
+.hero h1{font:800 clamp(36px,9vw,64px)/1.08 "Nanum Myeongjo",serif;margin:0 0 14px;color:#fff;text-wrap:balance}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffe29a,#ffb347 50%,#ffe29a);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%}
+.hlead{font-size:clamp(16px,3.6vw,19px);line-height:1.6;color:#f6dcc8;margin:0 0 22px;max-width:30em}
+.hcta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 28px;border-radius:14px;background:linear-gradient(180deg,#ffd76a,#f5a623);color:#3a110d;font:800 18px "Noto Sans KR",sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(245,166,35,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
+.hcta i{font-style:normal;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.chips li{font-size:13px;color:#ffe7c2;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:5px 11px}
+.rise{overflow:visible;position:absolute;right:max(-40px,calc(50% - 520px));top:18px;width:min(46vw,380px);height:auto;z-index:1;opacity:.95;pointer-events:none}
+.rise .ln{fill:none;stroke:url(#gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.rise .ar{fill:#ffd76a}
+.rise .gl{fill:url(#glow)}
+.sparks{position:absolute;inset:0;z-index:1;pointer-events:none}
+.sparks i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff3c4 0%,#ffc94d 45%,rgba(255,201,77,0) 70%);opacity:0}
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:720px;margin:-26px auto 0;padding:0 max(5vw,16px);position:relative;z-index:3}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.feat b{display:block;font:800 22px/1 "Nanum Myeongjo",serif;color:var(--seal);margin-bottom:8px}
+.feat strong{display:block;font-size:15px;margin-bottom:2px}
+.feat small{display:block;font-size:13px;color:var(--mute);line-height:1.45}
+.fhead{display:flex;align-items:center;gap:12px;margin:34px 0 12px}
+.fhead h2{margin:0;font-size:clamp(22px,5vw,28px)}
+.fhead .seal{margin:0;flex:none}
+.fnote{color:var(--mute);font-size:14px;margin:-4px 0 14px}
+@media(max-width:640px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.rise{width:62vw;top:auto;bottom:6px;right:-8vw;opacity:.35}}
+@media(prefers-reduced-motion:no-preference){
+ .sparks i{animation:up var(--d) linear var(--w) infinite}
+ @keyframes up{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:.95}80%{opacity:.7}100%{transform:translateY(-110vh) scale(1.1);opacity:0}}
+ .rise .ln{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.2s .3s cubic-bezier(.3,.7,.2,1) forwards}
+ @keyframes draw{to{stroke-dashoffset:0}}
+ .rise .ar{opacity:0;transform-origin:center;animation:pop .5s 2.3s ease-out forwards,bob 1.8s 2.8s ease-in-out infinite}
+ @keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+ @keyframes bob{50%{transform:translateY(-6px)}}
+ .hero h1 em{animation:shine 3.5s linear infinite}
+ @keyframes shine{to{background-position:-200% 0}}
+ .hcta{animation:pulse 2.4s ease-in-out infinite}
+ @keyframes pulse{50%{box-shadow:0 10px 42px rgba(255,201,77,.6),inset 0 -3px 0 rgba(0,0,0,.12)}}
+ .hcta i{animation:nudge 1.4s ease-in-out infinite}
+ @keyframes nudge{50%{transform:translateY(4px)}}
+ .feat{animation:rise .6s ease-out both}.feat:nth-child(2){animation-delay:.08s}.feat:nth-child(3){animation-delay:.16s}.feat:nth-child(4){animation-delay:.24s}
+ @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
 @media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}form{padding:16px}}
 @media(prefers-reduced-motion:no-preference){#out.show{animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 </style>
@@ -155,10 +206,33 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
 <body>
 <nav class="qnav" id="qnav" hidden aria-label="바로가기"><div class="qin" id="qin"></div></nav>
 <button class="totop" id="totop" type="button" aria-label="맨 위로" hidden>↑<small>맨 위로</small></button>
+<header class="hero" id="top">
+  <div class="sparks" aria-hidden="true"><i style="--x:6%;--s:8px;--d:7s;--w:0s"></i><i style="--x:14%;--s:5px;--d:9s;--w:1.2s"></i><i style="--x:22%;--s:10px;--d:8s;--w:3s"></i><i style="--x:31%;--s:6px;--d:10s;--w:0.6s"></i><i style="--x:39%;--s:4px;--d:7.5s;--w:2.2s"></i><i style="--x:47%;--s:9px;--d:9.5s;--w:4s"></i><i style="--x:55%;--s:5px;--d:8.5s;--w:1.6s"></i><i style="--x:63%;--s:7px;--d:7s;--w:3.4s"></i><i style="--x:71%;--s:4px;--d:10s;--w:0.3s"></i><i style="--x:79%;--s:10px;--d:8s;--w:2.8s"></i><i style="--x:86%;--s:6px;--d:9s;--w:1s"></i><i style="--x:93%;--s:8px;--d:7.5s;--w:3.8s"></i><i style="--x:18%;--s:4px;--d:11s;--w:5s"></i><i style="--x:68%;--s:5px;--d:11s;--w:5.5s"></i></div>
+  <svg class="rise" viewBox="0 0 400 300" aria-hidden="true">
+    <defs><linearGradient id="gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f5a623" stop-opacity=".2"/><stop offset=".55" stop-color="#ffc94d"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a6" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></radialGradient></defs>
+    <circle class="gl" cx="352" cy="58" r="58"/>
+    <polyline class="ln" points="10,270 70,238 118,252 170,190 214,206 262,138 300,152 350,64"/>
+    <path class="ar" d="M350 30 L374 70 L358 66 L358 92 L342 92 L342 66 L326 70 Z"/>
+  </svg>
+  <div class="hin">
+    <span class="eyebrow"><b>運</b>자영업자·창업 예정자를 위한 AI 사주</span>
+    <p class="hq" aria-live="polite"><span id="hq">왜 하필 이 업종이었을까?</span></p>
+    <h1><em>사장님 사주</em>에<br>다 나와 있어요</h1>
+    <p class="hlead">생일만 넣으면 사주 여덟 글자로 내 장사 체질, 돈이 들어오는 달, 2027년 사업 흐름까지 바로 짚어드려요.</p>
+    <a class="hcta" href="#start" id="hcta">내 사업운 무료로 보기 <i>↓</i></a>
+    <ul class="chips"><li>무료 풀이 바로 확인</li><li>가입 없이 30초</li><li>근거 글자까지 표시</li><li>2027년 정미년 월별 흐름</li></ul>
+  </div>
+</header>
+<div class="feats" aria-label="볼 수 있는 것">
+  <div class="feat"><b>體</b><strong>장사 체질</strong><small>어떻게 팔 때 남는 사람인지</small></div>
+  <div class="feat"><b>財</b><strong>돈 들어오는 달</strong><small>2027년 밀 달·아낄 달</small></div>
+  <div class="feat"><b>合</b><strong>동업자 궁합</strong><small>같이 해도 될 사람인지</small></div>
+  <div class="feat"><b>吉</b><strong>개업 좋은 날</strong><small>원하는 달에서 골라드려요</small></div>
+</div>
 <div class="wrap">
-  <div class="seal">運</div>
-  <h1>사장님 사주, 장부 펴듯 봅니다</h1>
-  <p class="lead">생년월일과 태어난 시간을 넣으면 사주 여덟 글자와 사업 성향, 2027년 정미년 흐름을 바로 보여드려요.</p>
+  <div class="fhead" id="start"><div class="seal">運</div><h2>생일을 넣으면 바로 펼쳐집니다</h2></div>
+  <p class="fnote">무료 풀이는 이 화면에서만 계산하고 어디에도 저장하지 않아요.</p>
 
   <p class="toast" id="resume" style="margin-bottom:14px"></p>
   <form id="f" novalidate>
@@ -221,7 +295,7 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
       <h2 id="t3">여기까지가 절반이에요</h2>
       <div id="paid"></div>
       <div class="cta">
-        <button class="btn" type="button" id="buy">덮어 둔 답 보기 · 9,900원</button>
+        <button class="btn" type="button" id="buy">덮어 둔 답 보기 · 7,900원</button>
         <p class="note" id="buyinc" style="margin:0">AI 맞춤 리포트 1회 · 고민 질문 3회 · 동업자·직원 궁합 1회 · 2027년 달마다 흐름 · 좋은 날 고르기<br>결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
         <p class="toast" id="toast"></p>
         <button class="btn ghost" type="button" id="again">다른 생일로 다시 보기</button>
@@ -9164,10 +9238,13 @@ function buildNav(){
 }
 function goTo(id){
   const sm=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-  if(id==='top'){window.scrollTo({top:0,behavior:sm});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},400);return}
+  if(id==='top'){$('start').scrollIntoView({behavior:sm,block:'start'});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},400);return}
   const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:sm,block:'start'});
 }
 $('totop').addEventListener('click',()=>goTo('top'));
+{const Q=['왜 하필 이 업종이었을까?','확장할까, 버틸까?','이 사람이랑 동업해도 될까?','가게 문은 언제 열어야 할까?','2027년, 돈은 언제 들어올까?','직원을 더 뽑아도 될까?'],el=$('hq');let qi=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{el.classList.add('out');setTimeout(()=>{qi=(qi+1)%Q.length;el.textContent=Q[qi];el.classList.remove('out')},450)},2800)}
+$('hcta').addEventListener('click',e=>{e.preventDefault();$('start').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},500)});
 let tick=false;
 window.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
   $('totop').hidden=window.scrollY<600;
@@ -9194,7 +9271,7 @@ $('f').addEventListener('submit',e=>{
 // ── 결제 (포트원 V2 · 이지페이) ──────────────────────────────
 // 결제창 → 서버(saju-pay)가 포트원에 결제 확인 → 이용권(token) 발급 → 이 기기에 저장(생일 입력값과 함께, 서버로는 생일을 보내지 않음)
 const PAY_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-pay';
-const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103',PRICE=9900;
+const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103',PRICE=7900;
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},LSset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let ORDER=LS('saju_order_v1');
 const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
