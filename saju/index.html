@@ -8991,7 +8991,7 @@ function renderStruct(r,v){
 function sajuText(r,v){
   const A=r.A||analyze(r,v),pn=['년주','월주','일주','시주'];
   const L=[];
-  L.push(`성별: ${v.g?'남':'여'} / 한국 나이 ${A.age}세 / 양력 생일 ${r.solar}${v.notime?' / 태어난 시간 모름(시주 없음)':''}`);
+  L.push(`오늘: ${new Date().getFullYear()}년 ${new Date().getMonth()+1}월 / 성별: ${v.g?'남':'여'} / 한국 나이 ${A.age}세 / 양력 생일 ${r.solar}${v.notime?' / 태어난 시간 모름(시주 없음)':''}`);
   L.push('원국: '+r.P.map((p,i)=>p?`${pn[i]} ${STH[p[0]]}${BRH[p[1]]}`:`${pn[i]} 없음`).join(', '));
   L.push(`일간: ${STH[r.P[2][0]]}(${EL[sE(r.P[2][0])]}, ${r.P[2][0]%2?'음':'양'})`);
   L.push('십신: '+A.items.map(it=>`${it.n} ${it.ch}=${it.ss}`).join(', '));
@@ -9000,7 +9000,7 @@ function sajuText(r,v){
   L.push('십신 묶음 수: '+A.g.map((c,i)=>`${GRP[i]}${c}`).join(' '));
   L.push(`신강약(간이 판정, 월지 2배 가중): ${A.strong}, 돕는 힘 비율 ${Math.round(A.ratio*100)}%`);
   L.push('원국 합충: '+(A.rel.join('; ')||'없음'));
-  L.push('대운: '+r.yun.map(d=>`${d.age}세 ${STH[d.gz[0]]}${BRH[d.gz[1]]}(${sipsin(r.P[2][0],d.gz[0])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
+  L.push('대운: '+r.yun.map(d=>`${d.age}세(${d.y}년~) ${STH[d.gz[0]]}${BRH[d.gz[1]]}(${sipsin(r.P[2][0],d.gz[0])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
   const me=r.P[2][1],rels27=[];[['년지',r.P[0][1]],['월지',r.P[1][1]],['일지',me]].forEach(([n,b])=>{if(chung(7,b))rels27.push(`未와 ${n} ${BRH[b]} 충`);if(isHap(7,b))rels27.push(`未와 ${n} ${BRH[b]} 합`)});
   L.push(`2027년 세운 丁未: 천간 丁=${sipsin(r.P[2][0],3)}, 지지 未=${sipsin(r.P[2][0],BRM[7])}${rels27.length?', '+rels27.join(', '):''}`);
   L.push('2027년 월별(절기 기준, 점수 0~3): '+monthly(r).map(x=>`${x.m}월 ${STH[x.ms]}${BRH[x.mb]} ${x.ss} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
