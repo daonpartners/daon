@@ -169,6 +169,16 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
 .tipcover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px}
 .tipcover b{font-size:16px}.tipcover span{font-size:13px;color:var(--mute);max-width:24em}
 .tipcover a{margin-top:4px;display:inline-block;padding:9px 16px;border-radius:8px;background:var(--seal);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.hook{margin-top:10px;border:1.5px solid var(--seal);border-radius:12px;padding:16px;background:light-dark(linear-gradient(180deg,#fff5f3,#fff),linear-gradient(180deg,#2a1a18,#1e1c1a));position:relative}
+.hook::before{content:"상세 리포트 미리보기";position:absolute;top:-10px;left:14px;background:var(--seal);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.hook p{margin:0 0 8px}.hook .hk{font-size:17px;font-weight:700;line-height:1.45}.hook .hk b{color:var(--seal)}
+.hook .hk2{font-size:14px;color:var(--mute);margin:10px 0}.hook .hk3{font-size:15px}
+.hook .blur{margin:8px 0;padding:0;list-style:none;filter:blur(3.5px);opacity:.7;user-select:none}.hook .blur li{padding:5px 0;border-top:1px dashed var(--line)}
+.blurtxt{filter:blur(4px);font-weight:800;user-select:none}
+.mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 12px}.mchips span{text-align:center;font-size:13px;padding:6px 0;border-radius:8px;border:1px solid var(--line);color:var(--mute);filter:blur(1.5px)}
+.mchips span.g{background:#c8322a;border-color:#c8322a;color:#fff}.mchips span.b{background:light-dark(#e9e4dc,#3a3530);color:var(--mute)}
+.hbtn{display:block;text-align:center;padding:13px 16px;border-radius:10px;background:var(--seal);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 6px 16px rgba(200,50,42,.25)}
+@media(prefers-reduced-motion:no-preference){.btn.pulse{animation:bpulse 1s ease-out 2}@keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(200,50,42,.6)}100%{box-shadow:0 0 0 18px rgba(200,50,42,0)}}}
 footer .biz{margin:12px 0 0}footer a{color:inherit}
 
 [hidden]{display:none!important}
@@ -319,11 +329,13 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
     <section id="go-me">
       <h2 id="t2">사장님의 장사 체질</h2>
       <div class="card" id="me"></div>
+      <div class="hook" id="hook_me" hidden></div>
     </section>
 
     <section id="go-2027">
       <h2>2027년 정미년, 사업 흐름</h2>
       <div class="card" id="y27"></div>
+      <div class="hook" id="hook_y" hidden></div>
     </section>
 
     <section>
@@ -9279,6 +9291,24 @@ function verdict(r){
   const mo=monthly(r),good=mo.filter(x=>x.hi).map(x=>x.m+'월'),bad=mo.filter(x=>x.lo).map(x=>x.m+'월');
   return {type:`${mod} ${BOSS[hi][0]}`,typeTxt:BOSS[hi][1],dir:`채울 기운 ${EL[B.yong]}(${ELH[B.yong]}) · 맞는 결: ${TIP[B.yong].biz}`,goal:A.cur?`지금 대운 ${STH[A.cur.gz[0]]}${BRH[A.cur.gz[1]]}: ${GOAL[curG]}`:'대운 시작 전: 기초를 쌓는 시기',res:`2027년 밀 달 ${good.join('·')||'없음'} / 아낄 달 ${bad.join('·')||'없음'}`};
 }
+// ── 결제 유도 상자: 이 사람 데이터로 '숨겨진 답'의 개수·자리만 보여주고 내용은 가림 ──
+function renderHooks(r){
+  const hm=$('hook_me'),hy=$('hook_y');
+  if(isOpen(r)){hm.hidden=hy.hidden=true;return}
+  const A=r.A,g=A.g,zero=g.map((c,i)=>c?null:i).filter(x=>x!==null),hi=g.indexOf(Math.max(...g));
+  const gap=zero.includes(2)?'돈을 담는 그릇(재성)이 비어 있어요. 번 돈이 어디로 새는지부터 막아야 하는 사주예요.':zero.includes(1)?'만들고 알리는 힘(식상)이 비어 있어요. 실력이 있어도 손님에게 안 보이는 구조예요.':zero.includes(3)?'규율·책임(관성)이 비어 있어요. 사람과 돈이 기준 없이 흘러가기 쉬운 사주예요.':zero.includes(4)?'배움·도움(인성)이 비어 있어요. 기댈 곳 없이 혼자 버티다 지치기 쉬운 사주예요.':zero.includes(0)?'나와 같은 힘(비겁)이 비어 있어요. 경쟁이 붙으면 쉽게 밀리기 쉬운 사주예요.':`${GRPN[hi]}이 가장 강해요. 이 강점이 곧 함정이 되는 지점이 있어요.`;
+  hm.innerHTML=`<p class="hk">사장님 사주의 <b>숨은 약점</b> 하나</p><p>${gap}</p>
+    <ul class="blur" aria-hidden="true"><li>강점을 돈으로 바꾸는 방법 ●●●●●●●●●●●●</li><li>돈이 새는 패턴과 막는 법 ●●●●●●●●●●</li><li>사람을 쓸 때 꼭 지킬 것 ●●●●●●●●●●●</li></ul>
+    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · 7,900원 →</a>`;
+  const mo=monthly(r),good=mo.filter(x=>x.sc===3).length,bad=mo.filter(x=>x.sc===0).length;
+  hy.innerHTML=`<p class="hk">2027년, 사장님께는 <b>돈이 붙는 달 ${good}번</b>${bad?`, <b>돈이 새는 달 ${bad}번</b>`:''}이 있어요.</p>
+    <div class="mchips" aria-hidden="true">${[...mo].sort((a,b)=>b.sc-a.sc).map(x=>`<span class="${x.sc===3?'g':x.sc===0?'b':''}">●월</span>`).join('')}</div>
+    <p class="hk3">개업·계약 최고의 날 <b>1위</b> <span class="blurtxt" id="hook_day">2027년 ●월 ●●일 (●)</span></p>
+    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · 7,900원 →</a>`;
+  hm.hidden=hy.hidden=false;
+  [hm,hy].forEach(h=>h.querySelector('.hbtn').addEventListener('click',e=>{e.preventDefault();goTo('go-paid');setTimeout(()=>{const b=$('buy');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')},500)}));
+  setTimeout(()=>{try{const B=bestYear(r)[0];if(B&&$('hook_day'))$('hook_day').textContent=`2027년 ${B.t.getMonth()+1}월 ●●일 (${WD[B.t.getDay()]})`}catch(_){}},60);
+}
 function renderSummary(r){
   const V=verdict(r);r.V=V;
   $('sum').innerHTML=[['性','성향','나는 어떤 사장인가',`<b>${V.type}</b><br>${V.typeTxt}`],['向','방향','어디서 돈이 남는가',isOpen(r)?V.dir:`채울 기운 ${EL[r.B.yong]}(${ELH[r.B.yong]}) · 맞는 업종은 비책에서 공개`],['志','목표','지금 무엇을 이뤄야 하나',V.goal],['果','결과','2027년 어떻게 흘러가나',V.res]].map(([h,k,q,a])=>`<div class="srow"><b>${h}</b><div><span>${k} · ${q}</span><p>${a}</p></div></div>`).join('');
@@ -9395,7 +9425,7 @@ $('f').addEventListener('submit',e=>{
   if(bad){$('err').textContent=bad;return}
   try{
     if(v.cal==='solar'){const t=new Date(Date.UTC(v.y,v.m-1,v.d));if(t.getUTCMonth()!==v.m-1)throw new Error('그 달에는 그 날짜가 없어요.')}
-    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderTip(r);renderSummary(r);renderPaid(r);buildNav();
+    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderTip(r);renderSummary(r);renderHooks(r);renderPaid(r);buildNav();
   }catch(x){$('err').textContent=x&&x.message&&/[가-힣]/.test(x.message)?x.message:'날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지, 윤달인지 확인해주세요.'}
 });
 
@@ -9422,7 +9452,7 @@ async function confirmPay(pid,v){
     const j=await res.json().catch(()=>({}));
     if(!j.ok){say((j.message||'결제를 확인하지 못했어요.')+' 결제번호: '+pid);return}
     ORDER={token:j.token,v,left:j.left,test:j.test,pid};LSset('saju_order_v1',ORDER);LSset('saju_pending_v1',null);
-    if(lastR&&sameV(lastR.v,v)){renderTip(lastR);renderSummary(lastR);renderPaid(lastR);buildNav()}else showFor(v);
+    if(lastR&&sameV(lastR.v,v)){renderTip(lastR);renderSummary(lastR);renderHooks(lastR);renderPaid(lastR);buildNav()}else showFor(v);
     setTimeout(()=>goTo('go-paid'),200);
   }catch(_){say('인터넷 연결을 확인하고 다시 시도해 주세요. 결제번호: '+pid)}
 }
