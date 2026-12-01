@@ -91,6 +91,9 @@ ul.dl{margin:0;padding-left:1.1em}ul.dl li{margin:4px 0}
 .verdict{font:800 20px/1.3 "Nanum Myeongjo",serif;margin:0 0 8px}
 .days{display:grid;gap:8px}.days div{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .days b{font-size:17px}.days p{margin:4px 0 0;font-size:15px}
+.ai{white-space:normal}.ai h3{font:800 19px/1.35 "Nanum Myeongjo",serif;margin:22px 0 8px}.ai h3:first-child{margin-top:0}.ai p{margin:0 0 10px}
+.ai .cur::after{content:"▍";color:var(--seal);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+textarea{font:16px/1.5 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:84px;resize:vertical}
 footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
 @media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}form{padding:16px}}
 @media(prefers-reduced-motion:no-preference){#out.show{animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
@@ -134,6 +137,12 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
       <h2>오행, 무엇이 많고 무엇이 비었나</h2>
       <div class="bars" id="bars"></div>
       <p class="note" id="ohn"></p>
+    </section>
+
+    <section>
+      <h2>사주 구조, 다섯 가지 힘</h2>
+      <div class="bars" id="grp"></div>
+      <div class="card" id="grpTxt" style="margin-top:12px"></div>
     </section>
 
     <section>
@@ -8901,7 +8910,15 @@ function renderPaid(r){
   const hi=mo.filter(x=>x.hi).map(x=>`${x.m}월`),lo=mo.filter(x=>x.lo).map(x=>`${x.m}월`);
   const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
   const def=opts[1];
-  P.innerHTML=`<h3 class="sub">2027년 달마다 매출 흐름</h3>
+  P.innerHTML=`<h3 class="sub" style="margin-top:0">AI 맞춤 사주 리포트</h3>
+    <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
+    <button class="btn" type="button" id="ai_go" style="width:100%">AI 리포트 쓰기</button>
+    <div class="card ai" id="ai_out" style="display:none;margin-top:12px"></div>
+    <h3 class="sub">사장님 고민 물어보기</h3>
+    <textarea id="q_in" maxlength="300" placeholder="예: 내년 봄에 2호점을 내도 될까요? / 지금 가게를 정리하고 업종을 바꿔도 될까요?"></textarea>
+    <button class="btn ghost" type="button" id="q_go" style="width:100%;margin-top:8px">고민 물어보기</button>
+    <div class="card ai" id="q_out" style="display:none;margin-top:12px"></div>
+    <h3 class="sub">2027년 달마다 매출 흐름</h3>
     <p class="note" style="margin:0 0 10px">밀어붙일 달: <b>${hi.join(', ')||'뚜렷한 달 없음'}</b>${lo.length?` · 아낄 달: <b>${lo.join(', ')}</b>`:''}. 사주의 달은 절기로 바뀌어서 각 달은 그달 4~8일경 시작해요.</p>
     <div class="mon">${mo.map(x=>`<div class="mrow${x.hi?' hi':''}${x.lo?' lo':''}"><div><b>${x.m}월</b><br><small>${x.y===2028?'2028':''}</small></div><div><span class="st">${stars(x.sc)}</span><br><small>${STH[x.ms]}${BRH[x.mb]} · ${x.ss}</small></div><p>${MTXT[x.ss]}${x.ch?' <small>(내 일지와 부딪히는 달이라 변동이 커요)</small>':''}</p></div>`).join('')}</div>
 
@@ -8920,6 +8937,8 @@ function renderPaid(r){
     <button class="btn ghost" type="button" id="p_go" style="width:100%">상대와 궁합 보기</button>
     <p class="err" id="p_err"></p>
     <div class="card" id="p_out" style="display:none"></div>`;
+  $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
+  $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
   $('tk_m').addEventListener('change',e=>{const[y,m]=e.target.value.split('-').map(Number);$('tk_out').innerHTML=dayList(r,y,m)});
   $('p_go').addEventListener('click',()=>{
     const n=id=>parseInt($(id).value,10),v2={cal:$('p_cal').value,y:n('p_y'),m:n('p_m'),d:n('p_d')};
@@ -8932,6 +8951,79 @@ function renderPaid(r){
 let lastR=null;
 window.addEventListener('hashchange',()=>{if(lastR)renderPaid(lastR)});
 
+const GRP=['비겁','식상','재성','관성','인성'],GRPN=['나와 같은 힘(비겁)','표현·생산(식상)','돈·거래(재성)','규율·책임(관성)','배움·도움(인성)'];
+const grpOf=ss=>({'비견':0,'겁재':0,'식신':1,'상관':1,'편재':2,'정재':2,'편관':3,'정관':3,'편인':4,'정인':4})[ss];
+const GTXT=[
+ ['독립심과 자존심이 강해 내 가게를 직접 끌고 가는 힘이 있어요. 대신 경쟁자·동업자와 몫을 다투기 쉬워 돈 문제는 꼭 문서로 남기세요.','혼자 버티는 힘이 약한 편이에요. 믿을 만한 조력자 한 명을 곁에 두면 훨씬 수월해요.'],
+ ['기술·손맛·말솜씨로 버는 형이에요. 새 상품을 만들고 알리는 일이 돈이 됩니다.','표현과 홍보가 약한 편이에요. 홍보는 잘하는 사람에게 맡기거나 정해진 틀로 꾸준히 하세요.'],
+ ['돈 냄새를 잘 맡고 거래가 많아요. 다만 돈이 많이 오가는 만큼 새는 곳도 많으니 장부를 매주 보세요.','돈 관리 감각보다 일 자체에 집중하는 편이에요. 통장 나누기, 자동이체 같은 시스템으로 돈을 지키세요.'],
+ ['책임감이 강하고 체계를 잘 세워요. 다만 압박을 혼자 떠안기 쉬우니 일을 나눠 맡기세요.','규칙에 얽매이지 않는 자유로운 편이에요. 세금·신고·계약 일정은 달력에 미리 박아 두세요.'],
+ ['공부와 준비가 탄탄하고 도와주는 사람·문서 운이 있어요. 생각이 길어 실행이 늦어지지 않게 마감일을 정하세요.','책보다 현장에서 배우는 실전형이에요. 큰 결정 전에는 조언해 줄 사람을 한 명 두세요.']
+];
+const HAP6N={'0-1':1,'2-11':1,'3-10':1,'4-9':1,'5-8':1,'6-7':1};
+const isHap=(a,b)=>HAP6[a]===b;
+function analyze(r,v){
+  const day=r.P[2][0],pos=[['년간',r.P[0][0],1],['년지',r.P[0][1],0],['월간',r.P[1][0],1],['월지',r.P[1][1],0],['일지',r.P[2][1],0]];
+  if(r.P[3]){pos.push(['시간',r.P[3][0],1],['시지',r.P[3][1],0])}
+  const items=pos.map(([n,x,isS])=>{const st=isS?x:BRM[x];return {n,ch:isS?STH[x]:BRH[x],ss:sipsin(day,st)}});
+  const g=[0,0,0,0,0];items.forEach(it=>g[grpOf(it.ss)]++);
+  let sup=0,tot=0;items.forEach(it=>{const w=it.n==='월지'?2:1;tot+=w;if(grpOf(it.ss)===0||grpOf(it.ss)===4)sup+=w});
+  const ratio=sup/tot,strong=ratio>=0.55?'강한 편(신강)':ratio<=0.4?'약한 편(신약)':'중간(중화)';
+  const br=[['년지',r.P[0][1]],['월지',r.P[1][1]],['일지',r.P[2][1]]];if(r.P[3])br.push(['시지',r.P[3][1]]);
+  const rel=[];for(let i=0;i<br.length;i++)for(let j=i+1;j<br.length;j++){const[a,x]=br[i],[b,y]=br[j];if(chung(x,y))rel.push(`${a} ${BRH[x]}와 ${b} ${BRH[y]}가 충(부딪힘)`);if(isHap(x,y))rel.push(`${a} ${BRH[x]}와 ${b} ${BRH[y]}가 합(묶임)`)}
+  const stems=[['년간',r.P[0][0]],['월간',r.P[1][0]],['일간',day]];if(r.P[3])stems.push(['시간',r.P[3][0]]);
+  for(let i=0;i<stems.length;i++)for(let j=i+1;j<stems.length;j++){const[a,x]=stems[i],[b,y]=stems[j];if(Math.abs(x-y)===5)rel.push(`${a} ${STH[x]}와 ${b} ${STH[y]}가 천간합`)}
+  const age=new Date().getFullYear()-r.yunBase+1;
+  let cur=null;r.yun.forEach((d,i)=>{const nx=r.yun[i+1];if(age>=d.age&&(!nx||age<nx.age))cur=d});
+  return {items,g,strong,ratio,rel,age,cur};
+}
+function renderStruct(r,v){
+  const A=analyze(r,v),mx=Math.max(...A.g,1);r.A=A;
+  $('grp').innerHTML=A.g.map((c,i)=>`<div class="bar"><span>${GRP[i]}</span><i><span style="width:${c/mx*100}%;background:var(${ELC[(sE(r.P[2][0])+i)%5]})"></span></i><em>${c}</em></div>`).join('');
+  const hi=A.g.indexOf(Math.max(...A.g)),zero=A.g.map((c,i)=>c?null:i).filter(x=>x!==null);
+  let h=`<p><span class="tag">사주의 힘: ${A.strong}</span>${A.cur?`<span class="tag">지금 대운 ${STH[A.cur.gz[0]]}${BRH[A.cur.gz[1]]} · ${sipsin(r.P[2][0],A.cur.gz[0])}</span>`:''}</p>`;
+  h+=`<p><b>가장 큰 힘: ${GRPN[hi]}</b> ${GTXT[hi][0]}</p>`;
+  zero.slice(0,2).forEach(i=>{h+=`<p><b>비어 있는 힘: ${GRPN[i]}</b> ${GTXT[i][1]}</p>`});
+  h+=`<p><b>${A.strong.startsWith('강')?'힘이 센 사주':A.strong.startsWith('약')?'힘이 여린 사주':'균형 잡힌 사주'}</b> ${A.strong.startsWith('강')?'스스로 밀어붙이는 힘이 커서 직접 판을 벌이는 데 강해요. 돈과 일을 더 많이 감당할 수 있는 대신, 고집으로 기회를 놓치지 않게 주변 말을 들으세요.':A.strong.startsWith('약')?'혼자 다 떠안으면 지치는 사주예요. 도와주는 사람·제휴·시스템을 붙일수록 크는 구조이니, 일을 나눠 맡기는 것이 곧 돈입니다.':'힘이 고르게 나뉘어 상황에 맞춰 움직이기 좋아요. 한쪽으로 치우친 무리수만 피하면 꾸준히 쌓입니다.'}</p>`;
+  if(A.rel.length)h+=`<p class="note">원국 안의 합·충: ${A.rel.join(' · ')}</p>`;
+  $('grpTxt').innerHTML=h;
+}
+function sajuText(r,v){
+  const A=r.A||analyze(r,v),pn=['년주','월주','일주','시주'];
+  const L=[];
+  L.push(`성별: ${v.g?'남':'여'} / 한국 나이 ${A.age}세 / 양력 생일 ${r.solar}${v.notime?' / 태어난 시간 모름(시주 없음)':''}`);
+  L.push('원국: '+r.P.map((p,i)=>p?`${pn[i]} ${STH[p[0]]}${BRH[p[1]]}`:`${pn[i]} 없음`).join(', '));
+  L.push(`일간: ${STH[r.P[2][0]]}(${EL[sE(r.P[2][0])]}, ${r.P[2][0]%2?'음':'양'})`);
+  L.push('십신: '+A.items.map(it=>`${it.n} ${it.ch}=${it.ss}`).join(', '));
+  const cnt=[0,0,0,0,0];r.P.forEach(p=>{if(p){cnt[sE(p[0])]++;cnt[BRE[p[1]]]++}});
+  L.push('오행 수: '+cnt.map((c,i)=>`${EL[i]}${c}`).join(' '));
+  L.push('십신 묶음 수: '+A.g.map((c,i)=>`${GRP[i]}${c}`).join(' '));
+  L.push(`신강약(간이 판정, 월지 2배 가중): ${A.strong}, 돕는 힘 비율 ${Math.round(A.ratio*100)}%`);
+  L.push('원국 합충: '+(A.rel.join('; ')||'없음'));
+  L.push('대운: '+r.yun.map(d=>`${d.age}세 ${STH[d.gz[0]]}${BRH[d.gz[1]]}(${sipsin(r.P[2][0],d.gz[0])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
+  const me=r.P[2][1],rels27=[];[['년지',r.P[0][1]],['월지',r.P[1][1]],['일지',me]].forEach(([n,b])=>{if(chung(7,b))rels27.push(`未와 ${n} ${BRH[b]} 충`);if(isHap(7,b))rels27.push(`未와 ${n} ${BRH[b]} 합`)});
+  L.push(`2027년 세운 丁未: 천간 丁=${sipsin(r.P[2][0],3)}, 지지 未=${sipsin(r.P[2][0],BRM[7])}${rels27.length?', '+rels27.join(', '):''}`);
+  L.push('2027년 월별(절기 기준, 점수 0~3): '+monthly(r).map(x=>`${x.m}월 ${STH[x.ms]}${BRH[x.mb]} ${x.ss} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
+  return L.join('\n');
+}
+const AI_URL='https://lobdowpxujgiadrtxklb.supabase.co/functions/v1/saju-ai';
+function mdLite(t){
+  const esc=x=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h3>${esc(l.slice(3))}</h3>`:`<p>${esc(l.replace(/^[-*]\s+/,'· ').replace(/\*\*/g,''))}</p>`).join('');
+}
+async function runAI(r,v,mode,q,out,btn){
+  btn.disabled=true;const label=btn.textContent;btn.textContent='풀이 쓰는 중…';
+  out.style.display='block';out.innerHTML='<p class="note cur">사주를 펼쳐 보는 중이에요</p>';
+  try{
+    const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,saju:{text:sajuText(r,v)}})});
+    if(!res.ok||!res.body){let m='AI 풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
+    const rd=res.body.getReader(),dc=new TextDecoder();let t='';
+    for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=mdLite(t);const last=out.lastElementChild;if(last)last.classList.add('cur')}
+    out.innerHTML=mdLite(t)||'<p class="err">빈 답이 왔어요. 다시 시도해 주세요.</p>';
+  }catch(x){out.innerHTML='<p class="err">연결이 끊겼어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>'}
+  finally{btn.disabled=false;btn.textContent=label}
+}
+
 const cs=$('cs'),cl=$('cl');
 [cs,cl].forEach(e=>e.addEventListener('change',()=>{$('leapw').hidden=!cl.checked}));
 $('notime').addEventListener('change',e=>{$('hh').disabled=$('mm').disabled=e.target.checked});
@@ -8943,7 +9035,7 @@ $('f').addEventListener('submit',e=>{
   if(bad){$('err').textContent=bad;return}
   try{
     if(v.cal==='solar'){const t=new Date(Date.UTC(v.y,v.m-1,v.d));if(t.getUTCMonth()!==v.m-1)throw new Error('그 달에는 그 날짜가 없어요.')}
-    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;render(v,r);renderPaid(r);
+    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderPaid(r);
   }catch(x){$('err').textContent=x&&x.message&&/[가-힣]/.test(x.message)?x.message:'날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지, 윤달인지 확인해주세요.'}
 });
 $('buy').addEventListener('click',()=>{$('toast').style.display='block'});
