@@ -9449,11 +9449,14 @@ const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},LSset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let ORDER=LS('saju_order_v1');
 // 관리자 보기: daon.io.kr/saju/#admin=<관리자 이용권> 로 한 번 열면 이 기기에 저장되어, 어떤 생일이든 결제 후 화면을 그대로 봄(AI 풀이 포함). #admin=off 로 해제
-{const m=location.hash.match(/^#admin=([0-9a-f-]{36}|off)$/);if(m){LSset('saju_admin_v1',m[1]==='off'?null:m[1]);history.replaceState(null,'',location.pathname+location.search)}}
-const ADMIN=LS('saju_admin_v1');
+// 관리자 보기: 관리자 링크로 연 그 창(탭)에서만 유지. 창을 닫거나 새로 들어오면 손님 화면
+LSset('saju_admin_v1',null); // 예전 방식(계속 유지)으로 남은 기록 지움
+const SS=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},SSset=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(_){}};
+{const m=location.hash.match(/^#admin=([0-9a-f-]{36}|off)$/);if(m){SSset('saju_admin_v1',m[1]==='off'?null:m[1]);history.replaceState(null,'',location.pathname+location.search)}}
+const ADMIN=SS('saju_admin_v1');
 const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
 function isOpen(r){return !!ADMIN||location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
-function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (해제: 주소 끝에 #admin=off)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. AI 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `남은 이용 횟수: AI 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
+function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. AI 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `남은 이용 횟수: AI 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
 async function refreshLeft(){if(!ORDER)return;try{const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status',token:ORDER.token})});const j=await res.json();if(j.ok){ORDER.left=j.left;LSset('saju_order_v1',ORDER)}}catch(_){}const el=$('leftline');if(el)el.innerHTML=leftText()}
 function say(m){const t=$('toast');t.textContent=m;t.style.display='block'}
 function fillForm(v){$('y').value=v.y;$('m').value=v.m;$('d').value=v.d;$('hh').value=v.notime?'':v.hh;$('mm').value=v.notime?'':v.mi;$('g').value=String(v.g);cl.checked=v.cal==='lunar';cs.checked=!cl.checked;$('leapw').hidden=!cl.checked;$('leap').checked=!!v.leap;$('notime').checked=!!v.notime;$('hh').disabled=$('mm').disabled=!!v.notime}
