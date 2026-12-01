@@ -386,9 +386,9 @@ footer a{color:inherit}
           </div>
           <div class="plan pre">
             <span class="pbadge">사장님 추천</span>
-            <h4>프리미엄</h4><p class="pp"><b>19,900원</b></p>
-            <ul><li><b>기본 전부</b> + 고민 질문 5회 · 궁합 2회</li><li><b>사주 장사 달력</b> 우리 가게 성수기·비수기와 겹친 2027 장사 계획</li><li><b>2027 매달 사장 리포트 12회</b> 매달 1일 그달 리포트가 열려요</li><li><b>다온파트너스 혜택</b> 업무자동화 상담 무료 · 정책자금·지원사업 안내</li></ul>
-            <button class="btn gold" type="button" id="buyp">프리미엄 열기 · 19,900원</button>
+            <h4>총괄 사업운·신년사주 <small style="font:600 12px inherit;color:#b8862e">프리미엄</small></h4><p class="pp"><b>19,900원</b></p>
+            <ul><li><b>기본 전부</b>(총괄 사업운 AI 리포트) + 고민 질문 5회 · 궁합 2회</li><li><b>사주 장사 달력</b> 우리 가게 성수기·비수기와 겹친 2027 장사 계획</li><li><b>2027 매달 사장 리포트 12회</b> 매달 1일 그달 리포트가 열려요</li><li><b>다온파트너스 혜택</b> 업무자동화 상담 무료 · 정책자금·지원사업 안내</li></ul>
+            <button class="btn gold" type="button" id="buyp">총괄 사업운·신년사주 열기 · 19,900원</button>
           </div>
         </div>
         <p class="note" id="buyinc" style="margin:0">결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
@@ -9290,7 +9290,7 @@ const monthOpen=m=>!!ADMIN||Date.now()>=Date.parse(`2027-${String(m).padStart(2,
 function premiumHTML(r){
   if(!isPremium(r)){
     const up=ORDER&&ORDER.product==='basic'&&sameV(ORDER.v,r.v)?PREMIUM_PRICE-(ORDER.amount||(ORDER.left&&ORDER.left.amount)||0):0;
-    return `<h3 class="sub" id="go-cal">프리미엄 전용</h3><div class="plock"><p><b>사주 장사 달력 · 2027 매달 사장 리포트 12회 · 다온파트너스 혜택</b><br>우리 가게 성수기와 사주 흐름을 겹친 1년 장사 계획, 매달 1일 열리는 그달 리포트, 업무자동화 상담 무료와 정책자금 안내까지.</p>${up>0&&up<PREMIUM_PRICE?`<button class="btn gold" type="button" id="buyup" style="width:100%">차액 ${up.toLocaleString('ko-KR')}원으로 프리미엄 열기</button>`:''}</div>`;
+    return `<h3 class="sub" id="go-cal">총괄 사업운·신년사주 전용</h3><div class="plock"><p><b>사주 장사 달력 · 2027 매달 사장 리포트 12회 · 다온파트너스 혜택</b><br>우리 가게 성수기와 사주 흐름을 겹친 1년 장사 계획, 매달 1일 열리는 그달 리포트, 업무자동화 상담 무료와 정책자금 안내까지.</p>${up>0&&up<PREMIUM_PRICE?`<button class="btn gold" type="button" id="buyup" style="width:100%">차액 ${up.toLocaleString('ko-KR')}원으로 총괄 사업운·신년사주 열기</button>`:''}</div>`;
   }
   const c=LS(calKey(r))||{biz:'',hi:[],lo:[]};
   return `<h3 class="sub" id="go-cal">사주 장사 달력 <small style="font-weight:400;color:var(--mute)">프리미엄</small></h3>
@@ -9580,7 +9580,7 @@ async function startPay(product){
   const base=product==='upgrade'&&ORDER?ORDER.token:undefined;
   const amount=product==='premium'?PREMIUM_PRICE:product==='upgrade'?PREMIUM_PRICE-(ORDER&&(ORDER.amount||(ORDER.left&&ORDER.left.amount))||0):curPrice();
   if(product==='upgrade'&&(!base||!(amount>0&&amount<PREMIUM_PRICE))){say('이용권 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.');return}
-  const name=product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 프리미엄':'사장님사주 프리미엄 업그레이드';
+  const name=product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 총괄 사업운·신년사주':'사장님사주 총괄 사업운·신년사주 업그레이드';
   const rnd=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now()).replace(/-/g,'').slice(0,12);
   const pid=('saju-'+Date.now().toString(36)+'-'+rnd).toLowerCase(),v=lastR.v;
   LSset('saju_pending_v1',{pid,v,product,base});

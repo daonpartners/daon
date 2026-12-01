@@ -154,6 +154,23 @@ details p{margin:10px 0 0;color:var(--sub)}
 .final h2{color:#fff;font-size:clamp(34px,5vw,60px)}
 .final p{color:#D9CEC4;margin:16px auto 30px;max-width:30em}
 footer{background:#0B0908;color:#8C8077;font-size:13.5px;padding:30px 0 40px;line-height:1.8}
+/* 원클릭 허브: 마케팅·사주·경영 */
+.hub{background:var(--cream);padding:clamp(36px,5vw,64px) 0 clamp(30px,4vw,48px);border-bottom:3px solid var(--ink)}
+.hub h1{font-size:clamp(30px,4.2vw,50px);font-weight:900;line-height:1.15;margin:0 0 8px}
+.hub .hl{color:var(--sub);margin:0 0 24px;font-size:clamp(16px,1.5vw,18px)}
+.hg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hc{position:relative;display:flex;flex-direction:column;border-radius:22px;padding:24px 22px 22px;text-decoration:none;color:#fff;min-height:250px;overflow:hidden;transition:transform .15s,box-shadow .15s;box-shadow:0 18px 34px -20px rgba(0,0,0,.6)}
+.hc:hover{transform:translateY(-4px)}.hc:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.hc .tg{align-self:flex-start;font-size:13px;font-weight:900;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.2)}
+.hc h2{font-size:clamp(24px,2.4vw,30px);font-weight:900;margin:14px 0 6px;line-height:1.2}
+.hc p{margin:0 0 14px;font-size:15px;opacity:.92;line-height:1.55}
+.hc .pr{margin-top:auto;font-weight:900;font-size:16px}
+.hc .go{display:inline-flex;margin-top:10px;font-weight:900;font-size:16px}
+.hc::after{content:"";position:absolute;right:-50px;bottom:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hc.mk{background:linear-gradient(150deg,#FF6A3D,#E23A1B)}
+.hc.sj{background:linear-gradient(150deg,#2a2018,#15120f);border:2px solid #c8a45a}.hc.sj .tg{background:#c8a45a;color:#2a1d12}.hc.sj .pr{color:#f3d68e}
+.hc.mg{background:linear-gradient(150deg,#1E9C80,#167562)}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}.hc{min-height:0}}
 @media(max-width:900px){
   .hero .wrap,.nots,.bonus .wrap{grid-template-columns:minmax(0,1fr)}
   .out{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -176,11 +193,22 @@ footer{background:#0B0908;color:#8C8077;font-size:13.5px;padding:30px 0 40px;lin
 
 <header class="nav"><div class="wrap">
   <a class="logo" href="/">다온<b>파트너스</b></a>
-  <nav><a href="#what">해 드리는 일</a><a href="#plans">요금제</a><a href="#how">진행 방식</a><a href="#faq">자주 묻는 질문</a></nav>
+  <nav><a href="/saju/">사장님사주</a><a href="#what">해 드리는 일</a><a href="#plans">요금제</a><a href="#how">진행 방식</a><a href="#faq">자주 묻는 질문</a></nav>
   <a class="btn red" href="https://daonpartners.app.n8n.cloud/form/daon-partner-join">무료 체험 신청</a>
 </div></header>
 
-<section class="hero"><div class="wrap">
+<section class="hub" aria-labelledby="hub-t"><div class="wrap">
+  <span class="eyebrow">다온파트너스 · 소상공인 원클릭</span>
+  <h1 id="hub-t">사장님, 지금 필요한 것 하나만 누르세요</h1>
+  <p class="hl">가게 홍보, 내 사업운, 지원사업과 업무 정리까지. 한 곳에서 시작합니다.</p>
+  <div class="hg">
+    <a class="hc mk" href="#mk"><span class="tg">가게 마케팅</span><h2>사진 한 장이면<br>이번 주 홍보 끝</h2><p>플레이스·인스타·블로그·리뷰 답글을 저희가 만들고, 사장님이 확인한 글만 올립니다.</p><span class="pr">월 9.9만원부터 · 한 달 무료 체험</span><span class="go">홍보 맡기기 →</span></a>
+    <a class="hc sj" href="/saju/"><span class="tg">사장님사주</span><h2>2027년은<br>사장님 차례입니다</h2><p>생일만 넣으면 내 장사 체질, 돈 들어오는 달, 문 열기 좋은 날까지 바로 봅니다.</p><span class="pr">기본 풀이 무료 · 상세 리포트 7,900원부터</span><span class="go">내 사업운 무료로 보기 →</span></a>
+    <a class="hc mg" href="#bonus"><span class="tg">경영 지원</span><h2>받을 수 있는 지원사업,<br>놓치지 마세요</h2><p>업종·지역에 맞는 정부·지자체 공고를 매주 골라 드리고, 반복 업무 자동화를 상담해 드립니다.</p><span class="pr">지원사업 안내·자동화 상담 무료</span><span class="go">무료로 받아 보기 →</span></a>
+  </div>
+</div></section>
+
+<section class="hero" id="mk"><div class="wrap">
   <div>
     <span class="chip"><i></i>무료 체험 3곳 선착순 모집</span>
     <h1>사진 한 장이면,<br>이번 주 <em>가게 홍보</em> 끝.</h1>
@@ -220,25 +248,25 @@ footer{background:#0B0908;color:#8C8077;font-size:13.5px;padding:30px 0 40px;lin
   <span class="eyebrow">매달 해 드리는 일</span>
   <h2>사진 한 장이, 네 곳의 홍보가 됩니다</h2>
   <div class="out">
-    <div class="o1"><span class="n">주1<small>회</small></span><h3>플레이스 새소식</h3><p>지도에서 가게를 찾은 손님이 가장 먼저 보는 소식</p></div>
-    <div class="o2"><span class="n">월4<small>편</small></span><h3>블로그 글</h3><p>편당 1,200자 안팎 완성 글. 사장님 블로그에 붙여넣기만 하시면 됩니다</p></div>
-    <div class="o3"><span class="n">월4<small>회</small></span><h3>인스타 게시물</h3><p>새 메뉴·이벤트·가게 이야기. 권한을 연결하면 저희가 올립니다</p></div>
+    <div class="o1"><span class="n">월1<small>회</small></span><h3>플레이스 새소식</h3><p>지도에서 가게를 찾은 손님이 가장 먼저 보는 소식</p></div>
+    <div class="o2"><span class="n">월2<small>편</small></span><h3>블로그 글</h3><p>편당 1,200자 안팎 완성 글. 사장님 블로그에 붙여넣기만 하시면 됩니다</p></div>
+    <div class="o3"><span class="n">월2<small>회</small></span><h3>인스타 게시물</h3><p>새 메뉴·이벤트·가게 이야기. 권한을 연결하면 저희가 올립니다</p></div>
     <div class="o4"><span class="n">매번</span><h3>리뷰 답글 초안</h3><p>네이버·배달앱 리뷰마다 맞춘 답글을 써 드립니다</p></div>
   </div>
   
 <div class="plans" id="plans">
-<div class="plan"><span class="pk">Basic</span><h3>글 홍보</h3><p class="price"><s>월 9.9만원</s> <b>월 5.9만원</b><small>창립 제휴가 · 선착순 10곳 · 12개월 고정</small><small>세팅비 <s>10만원</s> 창립 제휴 면제</small></p><ul>
-<li>플레이스 새소식 주 1회 (저희가 올림)</li>
-<li>인스타 게시물 월 4회 (저희가 올림)</li>
-<li>블로그 완성 글 월 4편</li>
+<div class="plan"><span class="pk">Basic</span><h3>글 홍보</h3><p class="price"><b>월 9.9만원</b><small>창립 제휴가 월 5.9만원 · 선착순 10곳 · 12개월 고정</small><small>세팅비 10만원 · 창립 제휴 면제</small></p><ul>
+<li>플레이스 새소식 월 1회 (저희가 올림)</li>
+<li>인스타 게시물 월 2회 (저희가 올림)</li>
+<li>블로그 완성 글 월 2편</li>
 <li>네이버·배달앱 리뷰 답글</li>
-<li>다온파트너스 채널 가게 소개 월 1회</li></ul></div>
+<li>다온파트너스 채널 제휴 소개 및 이벤트</li></ul></div>
 <div class="plan pro"><span class="pk">Pro</span><h3>글 + 영상 홍보</h3><p class="price"><b>월 14.9만원</b><small>세팅비 15만원 · 12개월 약정 시 면제</small></p><ul>
 <li>Basic 전부</li>
-<li>인스타 월 8회 + 릴스</li>
-<li>쇼츠·릴스·클립 영상 월 4편 — 사장님이 폰으로 찍은 10초 영상을 저희가 편집</li>
+<li>인스타 게시물 월 4회</li>
+<li>쇼츠·릴스 영상 월 20편 — 사장님이 폰으로 찍은 10초 영상을 저희가 편집</li>
 <li>구글 비즈니스 프로필 소식</li>
-<li>다온파트너스 채널 소개 월 2회 + 유튜브</li></ul>
+<li>다온파트너스 채널 제휴 소개 및 이벤트</li></ul>
 <a href="/guide/">영상은 이렇게 찍어요 →</a></div>
 </div>
 <p class="pnote">한 달 무료 체험 후 계속하실 때만 요금이 나갑니다. 창립 제휴가는 먼저 신청한 10곳에 12개월 동안 같은 가격으로 적용되고 세팅비도 받지 않습니다. 세팅비(처음 한 번: 플레이스 정비·권한 연결·가게 정보 정리)는 12개월 약정 시 면제됩니다. 다온파트너스 채널에 올리는 소개 글에는 법에 따라 '광고' 표시를 합니다.</p>
@@ -288,7 +316,7 @@ footer{background:#0B0908;color:#8C8077;font-size:13.5px;padding:30px 0 40px;lin
   </div>
 </div></section>
 
-<section class="sec bonus"><div class="wrap">
+<section class="sec bonus" id="bonus"><div class="wrap">
   <div>
     <span class="eyebrow">가입하면 함께 드리는 혜택</span>
     <h2>받을 수 있는 지원사업, 매주 골라 알려 드립니다</h2>
@@ -297,6 +325,11 @@ footer{background:#0B0908;color:#8C8077;font-size:13.5px;padding:30px 0 40px;lin
       <li>신청은 공고 링크에서 사장님이 직접 하십니다. 신청 대행은 하지 않습니다.</li>
       <li>안내 대가로 수수료를 받지 않고, 지원 여부를 약속하지 않습니다.</li>
     </ul>
+    <div class="ctas" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <a class="btn red" href="https://daonpartners.app.n8n.cloud/form/daon-partner-join">지원사업 안내 무료로 받기 →</a>
+      <a class="btn dark" href="mailto:candy0486@naver.com?subject=%5B%EB%8B%A4%EC%98%A8%ED%8C%8C%ED%8A%B8%EB%84%88%EC%8A%A4%5D%20%EC%97%85%EB%AC%B4%EC%9E%90%EB%8F%99%ED%99%94%20%EB%AC%B4%EB%A3%8C%20%EC%83%81%EB%8B%B4">업무자동화 무료 상담</a>
+    </div>
+    <p style="font-size:14px;color:var(--sub);margin-top:10px">업무자동화 상담: 예약·주문 접수, 고객 문자, 장부 정리처럼 매일 반복하는 일을 자동으로 돌리는 방법을 무료로 상담합니다. 실제 구축은 별도 견적입니다. 전화 041-534-1124</p>
   </div>
   <div>
     <div class="big">76.2%</div>
