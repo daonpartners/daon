@@ -147,7 +147,7 @@ html{scroll-padding-top:64px}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:21;width:56px;height:56px;border-radius:50%;border:0;background:var(--seal);color:#fff;font:700 20px/1 "Noto Sans KR",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center;align-content:center}
 .totop[hidden],.qnav[hidden]{display:none}
 .totop small{display:block;font-size:10px;font-weight:500;margin-top:2px}
-footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
+footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);padding-top:18px}
 .tipcard{border:1px solid #e9c46a;background:light-dark(linear-gradient(180deg,#fffaf0,#fff),linear-gradient(180deg,#2a2416,#1e1c1a))}
 .tiphead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .tiphead b{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:12px;color:#fff;font:800 28px/1 "Nanum Myeongjo",serif}
@@ -183,7 +183,11 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
 .hkp{margin:8px 0 0;text-align:center;font-size:13.5px;color:#6b5332}
 .hbtn{display:block;text-align:center;padding:14px 16px;border-radius:10px;background:linear-gradient(180deg,#f3d68e,#d4a94f 55%,#b8862e);color:#2a1d12;text-decoration:none;font-weight:800;font-size:16px;border:1px solid #a8792a;box-shadow:0 6px 18px rgba(184,134,46,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 @media(prefers-reduced-motion:no-preference){.btn.pulse{animation:bpulse 1s ease-out 2}@keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(212,169,79,.7)}100%{box-shadow:0 0 0 18px rgba(212,169,79,0)}}}
-footer .biz{margin:12px 0 0}footer a{color:inherit}
+footer a{color:inherit}
+.flinks{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-bottom:12px}.flinks a{text-decoration:none}.flinks a+a::before{content:"";display:inline-block;width:1px;height:10px;background:var(--line);margin-right:14px;vertical-align:-1px}
+.fnote{margin:0 0 14px;padding:0;list-style:none;font-size:11.5px;opacity:.9}.fnote li{position:relative;padding-left:10px;margin:2px 0}.fnote li::before{content:"·";position:absolute;left:0}
+.fbiz{margin:0;padding:12px 0 0;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11.5px}.fbiz div{display:flex;gap:5px}.fbiz .w{flex-basis:100%}.fbiz dt{font-weight:500;opacity:.75;flex-shrink:0}.fbiz dd{margin:0}
+.fcopy{margin:10px 0 0;font-size:11px;opacity:.7}
 
 [hidden]{display:none!important}
 /* ── 첫 화면(히어로): 먹빛 바탕 + 금박 선 + 사주 장부 그림. 묵직하고 믿음직하게, 움직임은 최소 ── */
@@ -368,13 +372,18 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
   </div>
 
   <footer>
-    사주 풀이는 마음을 살피는 참고 이야기예요. 투자·대출·폐업 같은 중요한 결정은 사장님 판단과 전문가 상담으로 하세요.<br>
-    무료 풀이는 이 화면 안에서만 계산해요. AI 풀이를 요청하면 풀이 작성을 위해 사주 데이터가 AI 제공사(Anthropic, 미국)로 전송되며, 회사는 생일과 질문 내용을 저장하지 않아요.<br>
-    계산 기준: 절기 기준 연·월주, 동경 127.5° 기준 시주(시 경계 :30), 자시(23:30~)부터 다음 날. 1987·1988년 서머타임과 1954~1961년 표준시는 자동 보정.
-    <p class="biz"><a href="terms.html">이용약관</a> · <a href="privacy.html"><b>개인정보처리방침</b></a> · <a href="refund.html">환불정책</a></p>
-    <p class="biz">상호 다온파트너스 · 대표자 김화진 · 사업자등록번호 884-14-02999<br>
-    주소 충청남도 아산시 탕정면 용머리길 22, 상가동 3층 상301호(아산탕정브라운스톤갤럭시)<br>
-    전화 041-534-1124 · 이메일 candy0486@naver.com · 통신판매업 신고번호: 신고 진행 중</p>
+    <nav class="flinks"><a href="terms.html">이용약관</a><a href="privacy.html"><b>개인정보처리방침</b></a><a href="refund.html">환불정책</a></nav>
+    <ul class="fnote">
+      <li>사주 풀이는 참고용 이야기예요. 투자·대출·폐업 같은 중요한 결정은 사장님 판단과 전문가 상담으로 하세요.</li>
+      <li>무료 풀이는 이 화면 안에서만 계산해요. AI 풀이를 요청하면 사주 데이터가 AI 제공사(Anthropic, 미국)로 전송되며, 회사는 생일과 질문 내용을 저장하지 않아요.</li>
+      <li>계산 기준: 절기 기준 연·월주, 동경 127.5° 기준 시주(시 경계 :30), 자시(23:30~)부터 다음 날. 1987·1988년 서머타임, 1954~1961년 표준시 자동 보정.</li>
+    </ul>
+    <dl class="fbiz">
+      <div><dt>상호</dt><dd>다온파트너스</dd></div><div><dt>대표자</dt><dd>김화진</dd></div><div><dt>사업자등록번호</dt><dd>884-14-02999</dd></div>
+      <div><dt>통신판매업</dt><dd>신고 진행 중</dd></div><div><dt>전화</dt><dd>041-534-1124</dd></div><div><dt>이메일</dt><dd>candy0486@naver.com</dd></div>
+      <div class="w"><dt>주소</dt><dd>충청남도 아산시 탕정면 용머리길 22, 상가동 3층 상301호(아산탕정브라운스톤갤럭시)</dd></div>
+    </dl>
+    <p class="fcopy">© 2026 다온파트너스</p>
   </footer>
 </div>
 
