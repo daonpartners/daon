@@ -157,6 +157,10 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
 .tipdo{margin:8px 0 0;padding:0;list-style:none}.tipdo li{padding:6px 0 6px 26px;position:relative;border-top:1px dashed var(--line)}
 .tipdo li::before{content:"✓";position:absolute;left:4px;color:var(--seal);font-weight:800}
 .tipdo li.x::before{content:"✕"}
+.dtags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.dtags i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.dtags i.g{border-color:var(--seal);color:var(--seal)}
+.days .best{border-color:#e9c46a;background:light-dark(#fffaf0,#2a2416)}.days .best b em{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--seal);color:#fff;font-size:13px;margin-right:8px;vertical-align:1px}
+.days b small{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
 footer .biz{margin:12px 0 0}footer a{color:inherit}
 
 [hidden]{display:none!important}
@@ -9002,27 +9006,50 @@ function monthly(r){
   return rows.map(x=>({...x,hi:top.includes(x),lo:x.sc===0||(x.sc<=1&&x.ch)}));
 }
 
-function taekil(r,y,m){
+// ── 택일: 사주(일간과 그날 천간의 십신·일지 합·충) + 전통 택일(그날 宜에 開市·立券·交易, 忌에 開市 여부, 황도일) + 손 없는 날(음력 끝자리 9·0) + 그달 점수 ──
+function dayInfo(r,t){
   const day=r.P[2][0],me=r.P[2][1],yb=r.P[0][1];
+  const L=Solar.fromYmdHms(t.getFullYear(),t.getMonth()+1,t.getDate(),12,0,0).getLunar(),e=L.getEightChar();
+  const[ds,db]=gzOf(e,'getDay');
+  if(chung(db,me)||chung(db,yb))return null;
+  const yi=L.getDayYi(),ji=L.getDayJi();
+  if(ji.includes('开市')||ji.includes('诸事不宜'))return null;
+  const ss=sipsin(day,ds),hap=HAP6[db]===me;
+  const saju=SCORE[ss]*2+(hap?2:0)+(Math.abs(ds-day)===5?1:0);
+  const open=yi.includes('开市'),deal=yi.includes('立券')||yi.includes('交易');
+  const ld=L.getDay(),son=ld%10===9||ld%10===0,hw=L.getDayTianShenType()==='黄道';
+  const[ms]=gzOf(e,'getMonth'),msc=SCORE[sipsin(day,ms)];
+  const total=saju+(open?3:0)+(deal?1:0)+(son?2:0)+(hw?1:0)+msc;
+  return {t,ds,db,ss,hap,saju,open,deal,son,hw,msc,total,lm:L.getMonth(),ld};
+}
+function pickDays(list,n,gap){
+  const pick=[];
+  for(const g of [gap,Math.ceil(gap/2),1]){for(const x of list){if(pick.length===n)break;if(pick.includes(x))continue;if(pick.every(p=>Math.abs(p.t-x.t)>=g*864e5))pick.push(x)}if(pick.length===n)break}
+  return pick;
+}
+function taekil(r,y,m){
   const today=new Date();today.setHours(0,0,0,0);
   const last=new Date(y,m,0).getDate(),c=[];
-  for(let d=1;d<=last;d++){
-    const t=new Date(y,m-1,d);if(t<=today)continue;
-    const e=Solar.fromYmdHms(y,m,d,12,0,0).getLunar().getEightChar();
-    const[ds,db]=gzOf(e,'getDay');
-    if(chung(db,me)||chung(db,yb))continue;
-    const ss=sipsin(day,ds);let sc=SCORE[ss]*2;
-    if(HAP6[db]===me)sc+=2;if(Math.abs(ds-day)===5)sc+=1;
-    c.push({t,ds,db,ss,sc,hap:HAP6[db]===me});
-  }
-  c.sort((a,b)=>b.sc-a.sc||a.t-b.t);
-  const pick=[];
-  for(const gap of [5,3,1]){for(const x of c){if(pick.length===3)break;if(x.sc<4||pick.includes(x))continue;if(pick.every(p=>Math.abs(p.t-x.t)>=gap*864e5))pick.push(x)}if(pick.length===3)break}
-  return pick.sort((a,b)=>a.t-b.t);
+  for(let d=1;d<=last;d++){const t=new Date(y,m-1,d);if(t<=today)continue;const x=dayInfo(r,t);if(x&&x.saju>=4)c.push(x)}
+  c.sort((a,b)=>b.open-a.open||b.total-a.total||a.t-b.t);
+  return pickDays(c,3,5).sort((a,b)=>a.t-b.t);
+}
+function bestYear(r){
+  const today=new Date();today.setHours(0,0,0,0);const c=[];
+  for(let t=new Date(2027,0,1);t.getFullYear()===2027;t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)){if(t<=today)continue;const x=dayInfo(r,t);if(x&&x.open&&x.saju>=4)c.push(x)}
+  c.sort((a,b)=>b.total-a.total||b.saju-a.saju||a.t-b.t);
+  return pickDays(c,5,14);
+}
+function dayTags(x){
+  const T=[];if(x.saju>=6)T.push('<i class="g">사주 길일</i>');if(x.open)T.push('<i>개업 길일</i>');else if(x.deal)T.push('<i>계약 길일</i>');if(x.son)T.push('<i>손 없는 날</i>');if(x.hw)T.push('<i>황도일</i>');if(x.msc>=3)T.push('<i>좋은 달</i>');
+  return `<span class="dtags">${T.join('')}</span>`;
+}
+function dayCard(x,rank){
+  return `<div${rank?' class="best"':''}><b>${rank?`<em>${rank}</em>`:''}${x.t.getFullYear()!==2027?x.t.getFullYear()+'년 ':''}${x.t.getMonth()+1}월 ${x.t.getDate()}일 (${WD[x.t.getDay()]}) · ${STH[x.ds]}${BRH[x.db]}일 <small>음 ${x.lm<0?'윤':''}${Math.abs(x.lm)}.${x.ld}</small></b>${dayTags(x)}<p>${x.ss}의 날${x.hap?', 내 일지와 합':''}. ${DTXT[x.ss]}</p></div>`;
 }
 function dayList(r,y,m){
   const dd=taekil(r,y,m);
-  return dd.length?dd.map(x=>`<div><b>${x.t.getMonth()+1}월 ${x.t.getDate()}일 (${WD[x.t.getDay()]}) · ${STH[x.ds]}${BRH[x.db]}일</b><p>${x.ss}의 날${x.hap?', 내 일지와 합':''}${x.sc>=6?' · 추천':''}. ${DTXT[x.ss]}</p></div>`).join(''):'<div><p>이 달에는 남은 날 중 기준을 넘는 날이 없어요. 다른 달을 골라보세요.</p></div>';
+  return dd.length?dd.map(x=>dayCard(x)).join(''):'<div><p>이 달에는 남은 날 중 기준을 넘는 날이 없어요. 다른 달을 골라보세요.</p></div>';
 }
 const REL={'정재':'내가 관리하고 챙기는 사람. 실무와 돈 관리를 맡기면 잘 맞아요.','편재':'일을 크게 벌여주는 사람. 영업·확장 담당으로 좋지만 정산은 매달 확인하세요.','식신':'내가 키워주고 먹여주는 관계. 내가 더 퍼주게 되니 역할과 보상을 미리 정하세요.','상관':'내가 아이디어를 주고 상대가 움직이는 관계. 말이 엇갈리기 쉬우니 지시는 글로 남기세요.','정관':'나를 바로잡아 주는 사람. 원칙과 관리를 맡기면 든든해요.','편관':'나를 압박하는 기운이 있는 사람. 주도권 다툼이 생기기 쉬워 결정권을 나눠 두세요.','정인':'나를 도와주고 받쳐주는 사람. 조언자·후원자로 좋은 관계예요.','편인':'다른 시각을 주는 사람. 기획에는 좋지만 실행 속도가 맞는지 확인하세요.','비견':'나와 비슷한 사람. 동등한 동업이 되기 쉬워 몫을 반드시 문서로 나누세요.','겁재':'나와 비슷하지만 내 몫을 가져가기 쉬운 사람. 돈이 얽히는 동업은 특히 신중하게.'};
 
@@ -9101,10 +9128,13 @@ function renderPaid(r){
     <p class="note" style="margin:0 0 10px">밀어붙일 달: <b>${hi.join(', ')||'뚜렷한 달 없음'}</b>${lo.length?` · 아낄 달: <b>${lo.join(', ')}</b>`:''}. 사주의 달은 절기로 바뀌어서 각 달은 그달 4~8일경 시작해요.</p>
     <div class="mon">${mo.map(x=>`<div class="mrow${x.hi?' hi':''}${x.lo?' lo':''}"><div><b>${x.m}월</b><br><small>${x.y===2028?'2028':''}</small></div><div><span class="st">${stars(x.sc)}</span><br><small>${STH[x.ms]}${BRH[x.mb]} · ${x.ss}</small></div><p>${MTXT[x.ss]}${x.ch?' <small>(내 일지와 부딪히는 달이라 변동이 커요)</small>':''}</p></div>`).join('')}</div>
 
-    <h3 class="sub">개업·계약하기 좋은 날</h3>
+    <h3 class="sub">2027년, 사장님께 가장 좋은 개업일 TOP 5</h3>
+    <p class="note" style="margin:0 0 10px">사주와 전통 택일, 손 없는 날을 모두 따져 1년 중 가장 좋은 날을 골랐어요.</p>
+    <div class="days" id="tk_best">${bestYear(r).map((x,i)=>dayCard(x,i+1)).join('')||'<div><p>올해 남은 날 중 기준을 모두 넘는 날이 없어요. 아래에서 달을 골라 보세요.</p></div>'}</div>
+    <h3 class="sub">원하는 달에서 고르기</h3>
     <label style="margin-bottom:10px">원하는 달을 고르세요<select id="tk_m">${opts.map(([y,m])=>`<option value="${y}-${m}"${y===def[0]&&m===def[1]?' selected':''}>${y}년 ${m}월</option>`).join('')}</select></label>
     <div class="days" id="tk_out">${dayList(r,def[0],def[1])}</div>
-    <p class="note">내 일지·년지와 부딪히는 날은 뺐어요. 손 없는 날·요일 같은 다른 기준은 따로 챙기세요.</p>
+    <p class="note">고르는 기준: ① 사주 — 그날 기운이 사장님께 돈·일이 붙는 날(십신), 내 일지와 합이면 더함, 내 일지·년지와 충인 날은 뺌 ② 전통 택일 — 만세력에 개업(開市)이 좋다고 나온 날 우선, 개업을 꺼리는 날은 뺌, 황도일 가산 ③ 손 없는 날 — 음력 9·10·19·20·29·30일 ④ 그날이 속한 달의 흐름. 이사·인테리어 공사 날짜는 업체 일정과 함께 정하세요.</p>
 
     <h3 class="sub" id="go-match">동업자·직원과 일 궁합</h3>
     <p class="note" style="margin:0 0 10px">상대 생일을 넣으면 두 사람의 사주를 나란히 놓고, 돈·역할·2027년 함께 갈 달까지 AI가 풀어드려요.</p>
