@@ -208,7 +208,10 @@ footer a{color:inherit}
 .hcta i{font-style:normal}
 .chips{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none}
 .chips li{font-size:13px;color:#b9ac95;display:flex;align-items:center;gap:6px}.chips li::before{content:"";width:5px;height:5px;background:#c8a45a;transform:rotate(45deg)}
-.ledger{width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
+.nyart{margin:0;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+.nyframe{padding:8px;border-radius:6px;background:linear-gradient(135deg,#f3d68e,#b8862e 40%,#e8c070 60%,#8a5a12);overflow:hidden}
+.nyframe img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:2px;outline:1px solid rgba(42,29,18,.6)}
+.nyart figcaption{margin-top:10px;text-align:center;font:700 13px "Nanum Myeongjo",serif;letter-spacing:.12em;color:#d9bf86}
 .sparks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .sparks i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#f6d78a;box-shadow:0 0 8px 2px rgba(246,215,138,.7);opacity:0}
 .ny{display:inline-flex;align-items:center;gap:10px;margin:0 0 4px;padding:6px 14px 6px 6px;border:1px solid rgba(232,192,112,.45);border-radius:999px;background:rgba(200,50,42,.18)}
@@ -231,7 +234,7 @@ footer a{color:inherit}
 .fhead h2{margin:0;font-size:clamp(22px,5vw,28px)}
 .fhead .seal{margin:0;flex:none}
 .fnote{color:var(--mute);font-size:14px;margin:-4px 0 14px}
-@media(max-width:760px){.hin{grid-template-columns:1fr}.ledger{max-width:420px;margin:6px auto 0;display:block}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat:nth-child(3){border-inline-start:0}.feat:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:760px){.hin{grid-template-columns:1fr}.nyart{max-width:460px;margin:6px auto 0}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat:nth-child(3){border-inline-start:0}.feat:nth-child(n+3){border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:no-preference){
  .sparks i{animation:spark var(--d,6s) var(--w,0s) linear infinite}@keyframes spark{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}80%{opacity:.6}100%{transform:translate(var(--x,20px),-110vh);opacity:0}}
  .ny{animation:pop .6s .1s cubic-bezier(.2,1.4,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(.85)}}
@@ -240,7 +243,8 @@ footer a{color:inherit}
  .hero h1 em{background:linear-gradient(90deg,#e2c27e,#fff3cf,#e2c27e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s 2s linear infinite}
  .hlead,.hcta,.npromo,.chips{animation:lift .7s 1.3s ease-out both}
  .npromo::after{animation:sweep 3s 2.5s ease-in-out infinite}@keyframes sweep{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
- .ledger{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+ .nyart{animation:lift 1s .5s ease-out both,float 6s 1.5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+ .nyframe img{animation:kb 18s 1s ease-in-out infinite alternate}@keyframes kb{to{transform:scale(1.08) translate(-1.5%,-1%)}}
  .ledger .ink{stroke-dasharray:260;stroke-dashoffset:260;animation:ink 1.4s .4s ease-out forwards}@keyframes ink{to{stroke-dashoffset:0}}
  .ledger .stamp{opacity:0;transform-box:fill-box;transform-origin:center;animation:stamp .5s 1.6s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
 }
@@ -263,32 +267,7 @@ footer a{color:inherit}
       <a class="npromo" id="npromo" href="#go-paid" hidden></a>
       <ul class="chips"><li>가입 없이 바로</li><li>절기·만세력 기준 계산</li><li>근거 글자까지 표시</li></ul>
     </div>
-    <svg class="ledger" viewBox="0 0 520 330" role="img" aria-label="사주 장부 그림">
-      <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6efe0"/><stop offset="1" stop-color="#e9dec7"/></linearGradient>
-      <linearGradient id="cv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a1a14"/><stop offset="1" stop-color="#2e0d0a"/></linearGradient></defs>
-      <rect x="6" y="14" width="508" height="306" rx="10" fill="url(#cv)"/>
-      <rect x="6" y="14" width="508" height="306" rx="10" fill="none" stroke="#c8a45a" stroke-opacity=".5"/>
-      <path d="M22 26 H254 V308 H30 Q22 308 22 300Z" fill="url(#pg)"/><path d="M266 26 H498 V300 Q498 308 490 308 H266Z" fill="url(#pg)"/>
-      <rect x="252" y="22" width="16" height="290" fill="#3a120e"/>
-      <g style="font-family:'Nanum Myeongjo',serif">
-        <text x="138" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#3b2a1a">四 柱 命 式</text>
-        <line x1="44" y1="70" x2="232" y2="70" stroke="#a8843f"/>
-        <g text-anchor="middle" fill="#2a1d12">
-          <style>.lb{font-size:13px;fill:#8a6a2c}.ch{font-size:34px;font-weight:800}</style>
-          <g transform="translate(64,0)"><text x="2" y="96" class="lb">時</text><text x="2" y="146" class="ch">庚</text><text x="2" y="198" class="ch">辰</text></g><g transform="translate(120,0)"><text x="2" y="96" class="lb">日</text><text x="2" y="146" class="ch">甲</text><text x="2" y="198" class="ch">午</text></g><g transform="translate(176,0)"><text x="2" y="96" class="lb">月</text><text x="2" y="146" class="ch">丙</text><text x="2" y="198" class="ch">寅</text></g><g transform="translate(232,0)"><text x="2" y="96" class="lb">年</text><text x="2" y="146" class="ch">壬</text><text x="2" y="198" class="ch">子</text></g>
-        </g>
-        <line x1="44" y1="112" x2="232" y2="112" stroke="#d8c9a8"/><line x1="44" y1="162" x2="232" y2="162" stroke="#d8c9a8" stroke-dasharray="3 3"/><line x1="44" y1="214" x2="232" y2="214" stroke="#d8c9a8"/>
-        <text x="138" y="246" text-anchor="middle" font-size="12" fill="#8a6a2c">성향 · 방향 · 목표 · 결과</text>
-        <text x="380" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#3b2a1a">二〇二七 丁未</text>
-        <line x1="288" y1="70" x2="476" y2="70" stroke="#a8843f"/>
-        <g font-size="12" fill="#5b4632" style="font-family:'Noto Sans KR',sans-serif">
-          <text x="290" y="96">正月 ─ 準備</text><text x="290" y="122">三月 ─ 財 ●●●</text><text x="290" y="148">六月 ─ 守 ●○○</text><text x="290" y="174">十月 ─ 食 ●●●</text><text x="290" y="200">臘月 ─ 財 ●●●</text>
-        </g>
-        <g stroke="#d8c9a8"><line x1="288" y1="104" x2="476" y2="104"/><line x1="288" y1="130" x2="476" y2="130"/><line x1="288" y1="156" x2="476" y2="156"/><line x1="288" y1="182" x2="476" y2="182"/><line x1="288" y1="208" x2="476" y2="208"/></g>
-        <path class="ink" d="M296 262 C330 258 350 250 372 238 S420 214 470 222" fill="none" stroke="#2a1d12" stroke-width="2.4" stroke-linecap="round"/>
-        <g class="stamp"><rect x="400" y="238" width="58" height="58" rx="4" fill="none" stroke="#c8322a" stroke-width="3"/><text x="429" y="262" text-anchor="middle" font-size="17" font-weight="800" fill="#c8322a">社長</text><text x="429" y="285" text-anchor="middle" font-size="17" font-weight="800" fill="#c8322a">四柱</text></g>
-      </g>
-    </svg>
+    <figure class="nyart"><div class="nyframe"><img src="ny2027.webp" width="1000" height="750" alt="정미년 붉은 양이 복주머니를 물고 한옥 가게 앞에 서 있는 새해 그림" fetchpriority="high"></div><figcaption>二〇二七 丁未年 · 붉은 양의 해</figcaption></figure>
   </div>
 </header>
 <div class="feats-w"><div class="feats" aria-label="풀어드리는 네 가지">
