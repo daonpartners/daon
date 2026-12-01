@@ -221,7 +221,7 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
       <h2 id="t3">여기까지가 절반이에요</h2>
       <div id="paid"></div>
       <div class="cta">
-        <button class="btn" type="button" id="buy">덮어 둔 답 보기 · 4,900원</button>
+        <button class="btn" type="button" id="buy">덮어 둔 답 보기 · 9,900원</button>
         <p class="note" id="buyinc" style="margin:0">AI 맞춤 리포트 1회 · 고민 질문 3회 · 동업자·직원 궁합 1회 · 2027년 달마다 흐름 · 좋은 날 고르기<br>결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
         <p class="toast" id="toast"></p>
         <button class="btn ghost" type="button" id="again">다른 생일로 다시 보기</button>
@@ -9194,7 +9194,7 @@ $('f').addEventListener('submit',e=>{
 // ── 결제 (포트원 V2 · 이지페이) ──────────────────────────────
 // 결제창 → 서버(saju-pay)가 포트원에 결제 확인 → 이용권(token) 발급 → 이 기기에 저장(생일 입력값과 함께, 서버로는 생일을 보내지 않음)
 const PAY_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-pay';
-const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103',PRICE=4900;
+const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103',PRICE=9900;
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},LSset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let ORDER=LS('saju_order_v1');
 const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
