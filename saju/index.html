@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://daon.io.kr/saju/">
 <link rel="canonical" href="https://daon.io.kr/saju/">
 <meta name="theme-color" content="#c8322a">
+<script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -159,6 +160,7 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
   <h1>사장님 사주, 장부 펴듯 봅니다</h1>
   <p class="lead">생년월일과 태어난 시간을 넣으면 사주 여덟 글자와 사업 성향, 2027년 정미년 흐름을 바로 보여드려요.</p>
 
+  <p class="toast" id="resume" style="margin-bottom:14px"></p>
   <form id="f" novalidate>
     <div class="seg" role="radiogroup" aria-label="달력">
       <input type="radio" name="cal" id="cs" value="solar" checked><label for="cs">양력</label>
@@ -220,7 +222,8 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
       <div id="paid"></div>
       <div class="cta">
         <button class="btn" type="button" id="buy">덮어 둔 답 보기 · 4,900원</button>
-        <p class="toast" id="toast">상세 리포트 결제는 준비 중이에요. 곧 열리면 가장 먼저 알려드릴게요.</p>
+        <p class="note" id="buyinc" style="margin:0">AI 맞춤 리포트 1회 · 고민 질문 3회 · 동업자·직원 궁합 1회 · 2027년 달마다 흐름 · 좋은 날 고르기<br>결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
+        <p class="toast" id="toast"></p>
         <button class="btn ghost" type="button" id="again">다른 생일로 다시 보기</button>
       </div>
     </section>
@@ -8982,20 +8985,21 @@ function matchText(r,v,g,relType){
 }
 function renderPaid(r){
   const P=$('paid');
-  if(location.hash!=='#preview'){
+  if(!isOpen(r)){
     $('t3').textContent='여기까지가 절반이에요';
     P.innerHTML=`<div class="locks">
       <div class="lock"><h3>2027년 달마다 매출 흐름</h3><p>열두 달 중 밀어붙일 달과 아낄 달</p><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div></div>
       <div class="lock"><h3>동업자·직원과 일 궁합</h3><p>생일 하나만 더 넣으면 돈 문제에서 맞는지 봐요</p><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div>
       <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
-    $('buy').style.display='';return;
+    $('buy').style.display='';$('buyinc').style.display='';return;
   }
-  $('t3').textContent='상세 리포트';$('buy').style.display='none';
+  $('t3').textContent='상세 리포트';$('buy').style.display='none';$('buyinc').style.display='none';$('toast').style.display='none';
   const mo=monthly(r);
   const hi=mo.filter(x=>x.hi).map(x=>`${x.m}월`),lo=mo.filter(x=>x.lo).map(x=>`${x.m}월`);
   const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
   const def=opts[1];
-  P.innerHTML=`<h3 class="sub" id="go-ai" style="margin-top:0">AI 맞춤 사주 리포트</h3>
+  P.innerHTML=`<p class="note" id="leftline" style="margin:0 0 12px">${leftText()}</p>
+    <h3 class="sub" id="go-ai" style="margin-top:0">AI 맞춤 사주 리포트</h3>
     <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
     <button class="btn" type="button" id="ai_go" style="width:100%">AI 리포트 쓰기</button>
     <div class="card ai" id="ai_out" style="display:none;margin-top:12px"></div>
@@ -9139,7 +9143,7 @@ async function runAI(r,v,mode,q,out,btn,text){
   btn.disabled=true;const label=btn.textContent;btn.textContent=mode==='match'?'AI 궁합 풀이 쓰는 중…':'풀이 쓰는 중…';
   out.style.display='block';out.innerHTML=`<p class="note cur">${mode==='match'?'두 사람 사주를 나란히 펼쳐 보는 중이에요':'사주를 펼쳐 보는 중이에요'}</p>`;
   try{
-    const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,saju:{text:text||sajuText(r,v)}})});
+    const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,token:ORDER?ORDER.token:'',saju:{text:text||sajuText(r,v)}})});
     if(!res.ok||!res.body){let m='AI 풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
     const rd=res.body.getReader(),dc=new TextDecoder();let t='';
     for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=renderAI(t,false,mode);const ps=out.querySelectorAll('p,li,.key,.qh');const last=ps[ps.length-1];if(last)last.classList.add('cur')}
@@ -9147,11 +9151,11 @@ async function runAI(r,v,mode,q,out,btn,text){
     out.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=document.getElementById(a.getAttribute('href').slice(1));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}));
     const all=out.querySelector('[data-all]');if(all)all.addEventListener('click',()=>{const ds=out.querySelectorAll('details.rs'),op=[...ds].every(d=>d.open);ds.forEach(d=>d.open=!op);all.textContent=op?'모든 장 펼치기':'모든 장 접기'});
   }catch(x){out.innerHTML='<p class="err">연결이 끊겼어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>'}
-  finally{btn.disabled=false;btn.textContent=label}
+  finally{btn.disabled=false;btn.textContent=label;refreshLeft()}
 }
 
 function buildNav(){
-  const preview=location.hash==='#preview';
+  const preview=lastR&&isOpen(lastR);
   const L=[['top','처음으로'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027']];
   if(preview)L.push(['go-ai','AI 리포트'],['go-month','월별'],['go-match','궁합']);else L.push(['go-paid','상세 리포트']);
   $('qin').innerHTML=L.map(([id,t])=>`<a href="#${id==='top'?'':id}" data-go="${id}"${id==='top'?' class="home"':''}>${t}</a>`).join('');
@@ -9176,7 +9180,7 @@ const cs=$('cs'),cl=$('cl');
 [cs,cl].forEach(e=>e.addEventListener('change',()=>{$('leapw').hidden=!cl.checked}));
 $('notime').addEventListener('change',e=>{$('hh').disabled=$('mm').disabled=e.target.checked});
 $('f').addEventListener('submit',e=>{
-  e.preventDefault();
+  e.preventDefault();$('resume').style.display='none';
   const n=id=>parseInt($(id).value,10);
   const v={cal:cl.checked?'lunar':'solar',y:n('y'),m:n('m'),d:n('d'),hh:n('hh'),mi:isNaN(n('mm'))?0:n('mm'),g:+$('g').value,leap:$('leap').checked,notime:$('notime').checked};
   const bad=(!(v.y>=1920&&v.y<=2025))?'태어난 해를 1920~2025 사이 네 자리로 넣어주세요.':(!(v.m>=1&&v.m<=12))?'월을 1~12로 넣어주세요.':(!(v.d>=1&&v.d<=31))?'일을 1~31로 넣어주세요.':(!v.notime&&!(v.hh>=0&&v.hh<=23))?'시를 0~23으로 넣거나 "시간을 몰라요"를 눌러주세요.':(!(v.mi>=0&&v.mi<=59))?'분을 0~59로 넣어주세요.':'';
@@ -9186,7 +9190,58 @@ $('f').addEventListener('submit',e=>{
     const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderPaid(r);buildNav();
   }catch(x){$('err').textContent=x&&x.message&&/[가-힣]/.test(x.message)?x.message:'날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지, 윤달인지 확인해주세요.'}
 });
-$('buy').addEventListener('click',()=>{$('toast').style.display='block'});
+
+// ── 결제 (포트원 V2 · 이지페이) ──────────────────────────────
+// 결제창 → 서버(saju-pay)가 포트원에 결제 확인 → 이용권(token) 발급 → 이 기기에 저장(생일 입력값과 함께, 서버로는 생일을 보내지 않음)
+const PAY_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-pay';
+const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103',PRICE=4900;
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},LSset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+let ORDER=LS('saju_order_v1');
+const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
+function isOpen(r){return location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
+function leftText(){if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. AI 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `남은 이용 횟수: AI 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
+async function refreshLeft(){if(!ORDER)return;try{const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status',token:ORDER.token})});const j=await res.json();if(j.ok){ORDER.left=j.left;LSset('saju_order_v1',ORDER)}}catch(_){}const el=$('leftline');if(el)el.innerHTML=leftText()}
+function say(m){const t=$('toast');t.textContent=m;t.style.display='block'}
+function fillForm(v){$('y').value=v.y;$('m').value=v.m;$('d').value=v.d;$('hh').value=v.notime?'':v.hh;$('mm').value=v.notime?'':v.mi;$('g').value=String(v.g);cl.checked=v.cal==='lunar';cs.checked=!cl.checked;$('leapw').hidden=!cl.checked;$('leap').checked=!!v.leap;$('notime').checked=!!v.notime;$('hh').disabled=$('mm').disabled=!!v.notime}
+function showFor(v){fillForm(v);$('f').requestSubmit?$('f').requestSubmit():$('f').dispatchEvent(new Event('submit',{cancelable:true}))}
+async function confirmPay(pid,v){
+  say('결제를 확인하고 있어요…');
+  try{
+    const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'confirm',paymentId:pid,product:'basic'})});
+    const j=await res.json().catch(()=>({}));
+    if(!j.ok){say((j.message||'결제를 확인하지 못했어요.')+' 결제번호: '+pid);return}
+    ORDER={token:j.token,v,left:j.left,test:j.test,pid};LSset('saju_order_v1',ORDER);LSset('saju_pending_v1',null);
+    if(lastR&&sameV(lastR.v,v)){renderPaid(lastR);buildNav()}else showFor(v);
+    setTimeout(()=>goTo('go-paid'),200);
+  }catch(_){say('인터넷 연결을 확인하고 다시 시도해 주세요. 결제번호: '+pid)}
+}
+$('buy').addEventListener('click',async()=>{
+  if(!lastR){goTo('top');return}
+  if(!window.PortOne){say('결제창을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
+  const rnd=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now()).replace(/-/g,'').slice(0,12);
+  const pid=('saju-'+Date.now().toString(36)+'-'+rnd).toLowerCase(),v=lastR.v;
+  LSset('saju_pending_v1',{pid,v});
+  const btn=$('buy');btn.disabled=true;
+  try{
+    const resp=await PortOne.requestPayment({storeId:STORE_ID,channelKey:CHANNEL_KEY,paymentId:pid,orderName:'사장님사주 상세 리포트',totalAmount:PRICE,currency:'CURRENCY_KRW',payMethod:'CARD',redirectUrl:location.origin+location.pathname});
+    if(!resp||resp.code){say(resp&&resp.message?resp.message:'결제가 취소됐어요.');return}
+    await confirmPay(pid,v);
+  }catch(x){say('결제창을 여는 중 문제가 생겼어요. 다시 시도해 주세요.')}
+  finally{btn.disabled=false}
+});
+// 휴대폰 결제는 결제 후 이 주소로 돌아옴(?paymentId=...&code=...)
+(function(){
+  const u=new URLSearchParams(location.search),pid=u.get('paymentId'),pend=LS('saju_pending_v1');
+  if(pid){
+    history.replaceState(null,'',location.pathname+location.hash);
+    if(pend&&pend.pid===pid){
+      showFor(pend.v);
+      if(u.get('code')){say(u.get('message')||'결제가 취소됐어요.');return}
+      confirmPay(pid,pend.v);return;
+    }
+  }
+  if(ORDER&&ORDER.v){const r=$('resume');r.innerHTML='결제한 사주 리포트가 있어요. <a href="#" id="resume_go"><b>이어 보기</b></a>';r.style.display='block';$('resume_go').addEventListener('click',e=>{e.preventDefault();showFor(ORDER.v)})}
+})();
 $('again').addEventListener('click',()=>goTo('top'));
 }
 </script>
