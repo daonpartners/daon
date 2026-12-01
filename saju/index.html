@@ -165,6 +165,10 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
 .srow{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}.srow:first-child{border-top:0}
 .srow>b{flex:none;display:grid;place-items:center;width:42px;height:42px;border:1.5px solid #a8843f;color:#8a6a2c;border-radius:8px;font:800 20px/1 "Nanum Myeongjo",serif;background:light-dark(#fbf6ea,#2a2416)}
 .srow span{display:block;font-size:13px;color:var(--mute)}.srow p{margin:2px 0 0}
+.tiplock{position:relative;margin-top:12px}.tiplock>.tipgrid,.tiplock>.tipdo{filter:blur(5px);opacity:.55;user-select:none}
+.tipcover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px}
+.tipcover b{font-size:16px}.tipcover span{font-size:13px;color:var(--mute);max-width:24em}
+.tipcover a{margin-top:4px;display:inline-block;padding:9px 16px;border-radius:8px;background:var(--seal);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
 footer .biz{margin:12px 0 0}footer a{color:inherit}
 
 [hidden]{display:none!important}
@@ -339,7 +343,7 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
       <div id="paid"></div>
       <div class="cta">
         <button class="btn" type="button" id="buy">덮어 둔 답 보기 · 7,900원</button>
-        <p class="note" id="buyinc" style="margin:0">AI 맞춤 리포트 1회 · 고민 질문 3회 · 동업자·직원 궁합 1회 · 2027년 달마다 흐름 · 좋은 날 고르기<br>결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
+        <p class="note" id="buyinc" style="margin:0">AI 맞춤 리포트 1회 · 고민 질문 3회 · 동업자·직원 궁합 1회 · 비책 전체 · 2027년 달마다 흐름 · 좋은 날 고르기<br>결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
         <p class="toast" id="toast"></p>
         <button class="btn ghost" type="button" id="again">다른 생일로 다시 보기</button>
       </div>
@@ -9130,6 +9134,7 @@ function renderPaid(r){
     P.innerHTML=`<div class="locks">
       <div class="lock"><h3>2027년 달마다 매출 흐름</h3><p>열두 달 중 밀어붙일 달과 아낄 달</p><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div></div>
       <div class="lock"><h3>동업자·직원과 일 궁합</h3><p>생일 하나만 더 넣으면 돈 문제에서 맞는지 봐요</p><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div>
+      <div class="lock"><h3>사장님만의 비책 전체</h3><p>행운의 색·방향·숫자, 맞는 업종, 바로 할 실천과 덜어낼 버릇</p><div class="ln" style="width:80%"></div><div class="ln" style="width:58%"></div></div>
       <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
     $('buy').style.display='';$('buyinc').style.display='';return;
   }
@@ -9255,6 +9260,11 @@ function renderTip(r){
   const B=bochaek(r),T=TIP[B.yong];r.B=B;
   let h=`<div class="tiphead"><b style="background:var(${ELC[B.yong]})">${ELH[B.yong]}</b><div><strong>채울 기운: ${EL[B.yong]}(${ELH[B.yong]})</strong><small>넘치는 기운: ${EL[B.most]}(${ELH[B.most]}) ${B.cnt[B.most]}개 · 덜어 쓰기</small></div></div>`;
   h+=`<p style="margin:0">${B.why}</p>`;
+  if(!isOpen(r)){
+    h+=`<div class="tiplock"><div class="tipgrid" aria-hidden="true"><div><span>행운의 색</span><em>●●●●</em></div><div><span>좋은 방향</span><em>●●</em></div><div><span>좋은 숫자</span><em>●·●</em></div><div><span>맞는 업종 결</span><em>●●·●●·●●●</em></div></div><ul class="tipdo" aria-hidden="true"><li>●●●●●●●●●●●●●●●●</li><li>●●●●●●●●●●●●●</li><li class="x">●●●●●●●●●●●●●●●●●●</li></ul>
+      <div class="tipcover"><b>🔒 비책 전체는 결제 후 공개</b><span>행운의 색·방향·숫자, 맞는 업종, 가게에서 바로 할 실천 3가지, 덜어낼 버릇까지</span><a href="#" id="tip_buy">상세 리포트에서 보기 →</a></div></div>`;
+    $('tip').innerHTML=h;$('tip_buy').addEventListener('click',e=>{e.preventDefault();goTo('go-paid')});return;
+  }
   h+=`<div class="tipgrid"><div><span>행운의 색</span><em>${T.c}</em></div><div><span>좋은 방향</span><em>${T.d}</em></div><div><span>좋은 숫자</span><em>${T.n}</em></div><div><span>맞는 업종 결</span><em>${T.biz}</em></div></div>`;
   h+=`<ul class="tipdo">${T.do.map(x=>`<li>${x}</li>`).join('')}<li class="x">덜어낼 것: ${EL[B.most]} 기운이 넘쳐 생기기 쉬운 "${TIPX[B.most]}"</li></ul>`;
   $('tip').innerHTML=h;
@@ -9271,7 +9281,7 @@ function verdict(r){
 }
 function renderSummary(r){
   const V=verdict(r);r.V=V;
-  $('sum').innerHTML=[['性','성향','나는 어떤 사장인가',`<b>${V.type}</b><br>${V.typeTxt}`],['向','방향','어디서 돈이 남는가',V.dir],['志','목표','지금 무엇을 이뤄야 하나',V.goal],['果','결과','2027년 어떻게 흘러가나',V.res]].map(([h,k,q,a])=>`<div class="srow"><b>${h}</b><div><span>${k} · ${q}</span><p>${a}</p></div></div>`).join('');
+  $('sum').innerHTML=[['性','성향','나는 어떤 사장인가',`<b>${V.type}</b><br>${V.typeTxt}`],['向','방향','어디서 돈이 남는가',isOpen(r)?V.dir:`채울 기운 ${EL[r.B.yong]}(${ELH[r.B.yong]}) · 맞는 업종은 비책에서 공개`],['志','목표','지금 무엇을 이뤄야 하나',V.goal],['果','결과','2027년 어떻게 흘러가나',V.res]].map(([h,k,q,a])=>`<div class="srow"><b>${h}</b><div><span>${k} · ${q}</span><p>${a}</p></div></div>`).join('');
 }
 function sajuText(r,v){
   const A=r.A||analyze(r,v),pn=['년주','월주','일주','시주'];
@@ -9412,7 +9422,7 @@ async function confirmPay(pid,v){
     const j=await res.json().catch(()=>({}));
     if(!j.ok){say((j.message||'결제를 확인하지 못했어요.')+' 결제번호: '+pid);return}
     ORDER={token:j.token,v,left:j.left,test:j.test,pid};LSset('saju_order_v1',ORDER);LSset('saju_pending_v1',null);
-    if(lastR&&sameV(lastR.v,v)){renderPaid(lastR);buildNav()}else showFor(v);
+    if(lastR&&sameV(lastR.v,v)){renderTip(lastR);renderSummary(lastR);renderPaid(lastR);buildNav()}else showFor(v);
     setTimeout(()=>goTo('go-paid'),200);
   }catch(_){say('인터넷 연결을 확인하고 다시 시도해 주세요. 결제번호: '+pid)}
 }
