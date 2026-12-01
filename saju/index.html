@@ -91,7 +91,34 @@ ul.dl{margin:0;padding-left:1.1em}ul.dl li{margin:4px 0}
 .verdict{font:800 20px/1.3 "Nanum Myeongjo",serif;margin:0 0 8px}
 .days{display:grid;gap:8px}.days div{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .days b{font-size:17px}.days p{margin:4px 0 0;font-size:15px}
-.ai{white-space:normal}.ai h3{font:800 19px/1.35 "Nanum Myeongjo",serif;margin:22px 0 8px}.ai h3:first-child{margin-top:0}.ai p{margin:0 0 10px}
+.ai{white-space:normal;background:transparent;border:0;padding:0}
+.ai p{margin:0 0 10px;font-size:16px;line-height:1.75}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.toc a{font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;background:var(--card)}
+.rs{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.rs summary{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:16px;cursor:pointer}
+.rs summary::-webkit-details-marker{display:none}
+.rs summary em{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--seal);color:#fff;display:grid;place-items:center;font:700 14px "Noto Sans KR",sans-serif}
+.rs summary span{flex:1}.rs summary b{display:block;font:800 18px/1.35 "Nanum Myeongjo",serif}
+.rs summary small{display:block;margin-top:4px;font-size:15px;color:var(--mute);line-height:1.5}
+.rs summary::after{content:"펼치기";flex:none;font-size:13px;color:var(--mute);padding-top:4px}
+.rs[open] summary::after{content:"접기"}
+.rs[open] summary small{display:none}
+.rb{padding:0 16px 16px 56px}
+.key{background:light-dark(#fff4f2,#2a1a18);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-weight:700;line-height:1.6}
+.key span,.warn span{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--seal);border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+.warn{background:light-dark(#fdf3e7,#2a2216);border-radius:10px;padding:12px 14px;margin:0 0 12px;line-height:1.6}
+.warn span{background:var(--earth)}
+ul.pts,ul.todo{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:8px}
+ul.pts li,ul.todo li{position:relative;padding-left:22px;line-height:1.6}
+ul.pts li::before{content:"";position:absolute;left:6px;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--seal)}
+ul.todo li{background:light-dark(#eef6f0,#16241b);border-radius:10px;padding:10px 12px 10px 36px}
+ul.todo li::before{content:"✓";position:absolute;left:13px;top:10px;color:var(--wood);font-weight:700}
+.qh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:14px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
+.qh:first-child{border:0;padding-top:0;margin-top:0}
+.qh b{font-size:16px}.qh span{font-size:14px;color:var(--seal);font-weight:700}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+@media(max-width:600px){.rb{padding:0 14px 14px 14px}}
 .ai .cur::after{content:"▍";color:var(--seal);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
 textarea{font:16px/1.5 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:84px;resize:vertical}
 footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
@@ -9000,16 +9027,42 @@ function sajuText(r,v){
   L.push('십신 묶음 수: '+A.g.map((c,i)=>`${GRP[i]}${c}`).join(' '));
   L.push(`신강약(간이 판정, 월지 2배 가중): ${A.strong}, 돕는 힘 비율 ${Math.round(A.ratio*100)}%`);
   L.push('원국 합충: '+(A.rel.join('; ')||'없음'));
-  L.push('대운: '+r.yun.map(d=>`${d.age}세(${d.y}년~) ${STH[d.gz[0]]}${BRH[d.gz[1]]}(${sipsin(r.P[2][0],d.gz[0])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
+  L.push('대운: '+r.yun.map(d=>`${d.age}세(${d.y}년~) ${STH[d.gz[0]]}${BRH[d.gz[1]]}(천간 ${sipsin(r.P[2][0],d.gz[0])}, 지지 ${sipsin(r.P[2][0],BRM[d.gz[1]])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
   const me=r.P[2][1],rels27=[];[['년지',r.P[0][1]],['월지',r.P[1][1]],['일지',me]].forEach(([n,b])=>{if(chung(7,b))rels27.push(`未와 ${n} ${BRH[b]} 충`);if(isHap(7,b))rels27.push(`未와 ${n} ${BRH[b]} 합`)});
   L.push(`2027년 세운 丁未: 천간 丁=${sipsin(r.P[2][0],3)}, 지지 未=${sipsin(r.P[2][0],BRM[7])}${rels27.length?', '+rels27.join(', '):''}`);
   L.push('2027년 월별(절기 기준, 점수 0~3): '+monthly(r).map(x=>`${x.m}월 ${STH[x.ms]}${BRH[x.mb]} ${x.ss} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
   return L.join('\n');
 }
 const AI_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-ai';
-function mdLite(t){
-  const esc=x=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h3>${esc(l.slice(3))}</h3>`:`<p>${esc(l.replace(/^[-*]\s+/,'· ').replace(/\*\*/g,''))}</p>`).join('');
+function esc(x){return x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function blocks(lines){
+  let h='',list='',lk='';
+  const flush=()=>{if(list){h+=`<ul class="${lk}">${list}</ul>`;list='';lk=''}};
+  for(const raw of lines){
+    const l=raw.trim().replace(/\*\*/g,'');if(!l)continue;
+    const m=l.match(/^([-+])\s+(.*)$/);
+    if(m){const k=m[1]==='+'?'todo':'pts';if(lk&&lk!==k)flush();lk=k;list+=`<li>${esc(m[2])}</li>`;continue}
+    flush();
+    if(l.startsWith('> '))h+=`<div class="key"><span>핵심</span>${esc(l.slice(2))}</div>`;
+    else if(l.startsWith('! '))h+=`<div class="warn"><span>주의</span>${esc(l.slice(2))}</div>`;
+    else if(l.startsWith('@ ')){const[a,...r]=l.slice(2).split('|');h+=`<div class="qh"><b>${esc(a.trim())}</b>${r.length?`<span>${esc(r.join('|').trim())}</span>`:''}</div>`}
+    else h+=`<p>${esc(l)}</p>`;
+  }
+  flush();return h;
+}
+function renderAI(t,done,mode){
+  if(mode==='ask')return `<div class="ans">${blocks(t.split('\n'))}</div>`;
+  const parts=t.split(/^## /m),pre=parts.shift();
+  let h=pre.trim()?blocks(pre.split('\n')):'';
+  if(parts.length>1)h+=`<nav class="toc">${parts.map((p,i)=>`<a href="#rs${i}" data-i="${i}">${i+1}. ${esc(p.split('\n')[0].trim())}</a>`).join('')}</nav>`;
+  h+=parts.map((p,i)=>{
+    const ls=p.split('\n'),title=ls.shift().trim(),key=(ls.find(x=>x.trim().startsWith('> '))||'').trim().slice(2);
+    const body=blocks(ls);
+    const open=!done||i===0;
+    return `<details class="rs" id="rs${i}"${open?' open':''}><summary><em>${i+1}</em><span><b>${esc(title)}</b>${key?`<small>${esc(key)}</small>`:''}</span></summary><div class="rb">${body}</div></details>`;
+  }).join('');
+  if(done&&parts.length>1)h+=`<button class="btn ghost" type="button" data-all="1" style="width:100%;margin-top:10px">모든 장 펼치기</button>`;
+  return h;
 }
 async function runAI(r,v,mode,q,out,btn){
   btn.disabled=true;const label=btn.textContent;btn.textContent='풀이 쓰는 중…';
@@ -9018,8 +9071,10 @@ async function runAI(r,v,mode,q,out,btn){
     const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,saju:{text:sajuText(r,v)}})});
     if(!res.ok||!res.body){let m='AI 풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
     const rd=res.body.getReader(),dc=new TextDecoder();let t='';
-    for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=mdLite(t);const last=out.lastElementChild;if(last)last.classList.add('cur')}
-    out.innerHTML=mdLite(t)||'<p class="err">빈 답이 왔어요. 다시 시도해 주세요.</p>';
+    for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=renderAI(t,false,mode);const ps=out.querySelectorAll('p,li,.key,.qh');const last=ps[ps.length-1];if(last)last.classList.add('cur')}
+    out.innerHTML=t.trim()?renderAI(t,true,mode):'<p class="err">빈 답이 왔어요. 다시 시도해 주세요.</p>';
+    out.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=document.getElementById('rs'+a.dataset.i);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}));
+    const all=out.querySelector('[data-all]');if(all)all.addEventListener('click',()=>{const ds=out.querySelectorAll('details.rs'),op=[...ds].every(d=>d.open);ds.forEach(d=>d.open=!op);all.textContent=op?'모든 장 펼치기':'모든 장 접기'});
   }catch(x){out.innerHTML='<p class="err">연결이 끊겼어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>'}
   finally{btn.disabled=false;btn.textContent=label}
 }
