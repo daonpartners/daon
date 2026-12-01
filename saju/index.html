@@ -9,7 +9,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="사장님사주">
 <meta property="og:title" content="사장님사주 · 사업하는 사람을 위한 사주">
-<meta property="og:description" content="장사 체질과 2027년 정미년 사업 흐름을 바로 확인하세요.">
+<meta property="og:description" content="잘 버텨오셨습니다. 2027년은 사장님 차례입니다. 사주에 적힌 2027 성공비법을 무료로 확인하세요.">
 <meta property="og:url" content="https://daon.io.kr/saju/">
 <link rel="canonical" href="https://daon.io.kr/saju/">
 <meta name="theme-color" content="#c8322a">
@@ -209,6 +209,18 @@ footer a{color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none}
 .chips li{font-size:13px;color:#b9ac95;display:flex;align-items:center;gap:6px}.chips li::before{content:"";width:5px;height:5px;background:#c8a45a;transform:rotate(45deg)}
 .ledger{width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
+.sunrise{position:absolute;z-index:1;width:min(820px,120vw);right:-12%;top:-22%;pointer-events:none;opacity:.9}
+@media(max-width:760px){.sunrise{width:150vw;top:auto;bottom:-30vw;right:-25vw;opacity:.85}}
+.sunrise .rays{transform-origin:300px 300px}
+.sparks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.sparks i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#f6d78a;box-shadow:0 0 8px 2px rgba(246,215,138,.7);opacity:0}
+.ny{display:inline-flex;align-items:center;gap:10px;margin:0 0 4px;padding:6px 14px 6px 6px;border:1px solid rgba(232,192,112,.45);border-radius:999px;background:rgba(200,50,42,.18)}
+.nyy{padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#f3d68e,#d4a94f 55%,#b8862e);color:#2a1d12;font:800 14px "Noto Sans KR",sans-serif;letter-spacing:.04em}
+.nyt{font:700 clamp(13px,3.2vw,15px) "Nanum Myeongjo",serif;background:linear-gradient(90deg,#e8c070 0%,#fff3cf 45%,#e8c070 60%,#e8c070 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .l1,.hero h1 .l2{display:block}.hero h1 .l1{font-size:.62em;color:#e9dcc2;margin-bottom:.18em}
+.npromo{display:flex;align-items:center;gap:8px;width:fit-content;margin:14px 0 0;padding:8px 14px;border-radius:8px;border:1px solid rgba(232,192,112,.55);background:rgba(232,192,112,.1);color:#f3d68e;font-size:14px;text-decoration:none;position:relative;overflow:hidden}
+.npromo b{color:#fff3cf}.npromo .dday{background:#c8322a;color:#fff}
+.npromo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,243,207,.35) 50%,transparent 70%);transform:translateX(-100%)}
 .feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;max-width:1040px;margin:-30px auto 0;position:relative;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.12);overflow:hidden}
 .feat{padding:18px 16px;border-inline-start:1px solid var(--line)}.feat:first-child{border:0}
 .feat b{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid #a8843f;color:#8a6a2c;border-radius:6px;font:800 20px/1 "Nanum Myeongjo",serif;margin-bottom:10px;background:light-dark(#fbf6ea,#2a2416)}
@@ -224,6 +236,16 @@ footer a{color:inherit}
 .fnote{color:var(--mute);font-size:14px;margin:-4px 0 14px}
 @media(max-width:760px){.hin{grid-template-columns:1fr}.ledger{max-width:420px;margin:6px auto 0;display:block}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat:nth-child(3){border-inline-start:0}.feat:nth-child(n+3){border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:no-preference){
+ .sunrise .sun,.sunrise .halo{animation:rise 2.2s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{transform:translateY(160px);opacity:0}to{transform:none;opacity:1}}
+ .sunrise .halo{animation:rise 2.2s cubic-bezier(.2,.8,.2,1) both,glow 4s 2.2s ease-in-out infinite;transform-origin:300px 300px}@keyframes glow{50%{opacity:.6}}
+ .sunrise .rays{animation:spin 60s linear infinite,fadein 2s 1s both}@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadein{from{opacity:0}}
+ .sparks i{animation:spark var(--d,6s) var(--w,0s) linear infinite}@keyframes spark{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}80%{opacity:.6}100%{transform:translate(var(--x,20px),-110vh);opacity:0}}
+ .ny{animation:pop .6s .1s cubic-bezier(.2,1.4,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+ .nyt{animation:shine 3.5s 1s linear infinite}@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+ .hero h1 .l1{animation:lift .8s .35s ease-out both}.hero h1 .l2{animation:lift .9s .8s ease-out both}@keyframes lift{from{opacity:0;transform:translateY(18px);filter:blur(4px)}}
+ .hero h1 em{background:linear-gradient(90deg,#e2c27e,#fff3cf,#e2c27e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s 2s linear infinite}
+ .hlead,.hcta,.npromo,.chips{animation:lift .7s 1.3s ease-out both}
+ .npromo::after{animation:sweep 3s 2.5s ease-in-out infinite}@keyframes sweep{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
  .ledger{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
  .ledger .ink{stroke-dasharray:260;stroke-dashoffset:260;animation:ink 1.4s .4s ease-out forwards}@keyframes ink{to{stroke-dashoffset:0}}
  .ledger .stamp{opacity:0;transform-box:fill-box;transform-origin:center;animation:stamp .5s 1.6s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
@@ -236,13 +258,24 @@ footer a{color:inherit}
 <nav class="qnav" id="qnav" hidden aria-label="바로가기"><div class="qin" id="qin"></div></nav>
 <button class="totop" id="totop" type="button" aria-label="맨 위로" hidden>↑<small>맨 위로</small></button>
 <header class="hero" id="top">
+  <svg class="sunrise" viewBox="0 0 600 600" aria-hidden="true">
+    <defs><radialGradient id="sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".55" stop-color="#f0b24a"/><stop offset="1" stop-color="#d9772a"/></radialGradient>
+    <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f3c66b" stop-opacity=".55"/><stop offset="1" stop-color="#f3c66b" stop-opacity="0"/></radialGradient></defs>
+    <g class="rays"><g stroke="#e8c070" stroke-opacity=".18" stroke-width="10" stroke-linecap="round">
+      <line x1="300" y1="300" x2="300" y2="20"/><line x1="300" y1="300" x2="500" y2="100"/><line x1="300" y1="300" x2="580" y2="300"/><line x1="300" y1="300" x2="500" y2="500"/><line x1="300" y1="300" x2="300" y2="580"/><line x1="300" y1="300" x2="100" y2="500"/><line x1="300" y1="300" x2="20" y2="300"/><line x1="300" y1="300" x2="100" y2="100"/>
+      <line x1="300" y1="300" x2="407" y2="41"/><line x1="300" y1="300" x2="559" y2="193"/><line x1="300" y1="300" x2="559" y2="407"/><line x1="300" y1="300" x2="407" y2="559"/><line x1="300" y1="300" x2="193" y2="559"/><line x1="300" y1="300" x2="41" y2="407"/><line x1="300" y1="300" x2="41" y2="193"/><line x1="300" y1="300" x2="193" y2="41"/></g></g>
+    <circle class="halo" cx="300" cy="300" r="230" fill="url(#sh)"/>
+    <circle class="sun" cx="300" cy="300" r="92" fill="url(#sg)"/>
+  </svg>
+  <div class="sparks" id="sparks" aria-hidden="true"></div>
   <div class="hin">
     <div>
-      <span class="eyebrow"><b>運</b>사업하는 사람을 위한 사주 · 다온파트너스</span>
-      <p class="hq" aria-live="polite"><span id="hq">왜 하필 이 업종이었을까?</span></p>
-      <h1><em>사장님 사주</em>에<br>다 나와 있어요</h1>
-      <p class="hlead">사주 여덟 글자로 내 사업 <b style="color:#e2c27e;font-weight:600">성향 · 방향 · 목표 · 결과</b>를 장부 정리하듯 짚어드립니다. 2027년 정미년, 돈이 들어오는 달과 개업하기 좋은 날까지.</p>
-      <a class="hcta" href="#start" id="hcta">내 사업운 무료로 보기 <i>→</i></a>
+      <p class="ny"><span class="nyy">2027</span><span class="nyt">丁未年 · 새해 복 많이 받으세요</span></p>
+      <p class="hq" aria-live="polite"><span id="hq">사주에 적힌 2027 성공비법</span></p>
+      <h1><span class="l1">잘 버텨오셨습니다.</span><span class="l2"><em>2027년은 사장님 차례</em>입니다</span></h1>
+      <p class="hlead">사주 여덟 글자로 내 사업의 <b style="color:#e2c27e;font-weight:600">성향 · 방향 · 목표 · 결과</b>를 짚어드립니다. 밀어붙일 달 · 쉬어갈 달 · 문 열기 좋은 날까지, 새해는 감이 아니라 때를 알고 시작하세요.</p>
+      <a class="hcta" href="#start" id="hcta">내 2027 사업운 무료로 보기 <i>→</i></a>
+      <a class="npromo" id="npromo" href="#go-paid" hidden></a>
       <ul class="chips"><li>가입 없이 바로</li><li>절기·만세력 기준 계산</li><li>근거 글자까지 표시</li></ul>
     </div>
     <svg class="ledger" viewBox="0 0 520 330" role="img" aria-label="사주 장부 그림">
@@ -9425,8 +9458,10 @@ function goTo(id){
   const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:sm,block:'start'});
 }
 $('totop').addEventListener('click',()=>goTo('top'));
-{const Q=['왜 하필 이 업종이었을까?','확장할까, 버틸까?','이 사람이랑 동업해도 될까?','가게 문은 언제 열어야 할까?','2027년, 돈은 언제 들어올까?','직원을 더 뽑아도 될까?'],el=$('hq');let qi=0;
+{const Q=['사주에 적힌 2027 성공비법','2027년, 돈이 들어오는 달은?','밀어붙일 달 · 쉬어갈 달','문 열기 좋은 날까지 골라드려요','나와 잘 맞는 동업자·직원은?','내 사업이 다시 오르는 때'],el=$('hq');let qi=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{el.classList.add('out');setTimeout(()=>{qi=(qi+1)%Q.length;el.textContent=Q[qi];el.classList.remove('out')},450)},2800)}
+{const np=$('npromo');if(promoOn()){np.innerHTML=`신년맞이 할인가 <b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b> · 1월 31일까지 <span class="dday">${promoDday()}</span>`;np.hidden=false;np.addEventListener('click',e=>{e.preventDefault();$('hcta').click()})}}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const sp=$('sparks');for(let i=0;i<22;i++){const e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.setProperty('--d',(5+Math.random()*6).toFixed(1)+'s');e.style.setProperty('--w',(Math.random()*6).toFixed(1)+'s');e.style.setProperty('--x',((Math.random()-.5)*80).toFixed(0)+'px');const z=2+Math.random()*3;e.style.width=e.style.height=z.toFixed(1)+'px';sp.appendChild(e)}}
 $('hcta').addEventListener('click',e=>{e.preventDefault();$('start').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},500)});
 let tick=false;
 window.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
