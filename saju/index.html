@@ -9006,7 +9006,7 @@ function sajuText(r,v){
   L.push('2027년 월별(절기 기준, 점수 0~3): '+monthly(r).map(x=>`${x.m}월 ${STH[x.ms]}${BRH[x.mb]} ${x.ss} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
   return L.join('\n');
 }
-const AI_URL='https://lobdowpxujgiadrtxklb.supabase.co/functions/v1/saju-ai';
+const AI_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-ai';
 function mdLite(t){
   const esc=x=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('## ')?`<h3>${esc(l.slice(3))}</h3>`:`<p>${esc(l.replace(/^[-*]\s+/,'· ').replace(/\*\*/g,''))}</p>`).join('');
