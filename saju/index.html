@@ -178,6 +178,9 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
 .blurtxt{filter:blur(4px);font-weight:800;user-select:none}
 .mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 12px}.mchips span{text-align:center;font-size:13px;padding:6px 0;border-radius:8px;border:1px solid var(--line);color:var(--mute);filter:blur(1.5px)}
 .mchips span.g{background:linear-gradient(180deg,#f0d28a,#c8a45a);border-color:#b8862e;color:#3a2a12}.mchips span.b{background:light-dark(#e9e4dc,#3a3530);color:var(--mute)}
+.promo{margin:0 0 10px;text-align:center;font-size:15px;line-height:1.6;color:#5a4320}.promo b{color:#8a5a12;font-size:17px}
+.dday{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:800;font-size:13px;vertical-align:1px}
+.hkp{margin:8px 0 0;text-align:center;font-size:13.5px;color:#6b5332}
 .hbtn{display:block;text-align:center;padding:14px 16px;border-radius:10px;background:linear-gradient(180deg,#f3d68e,#d4a94f 55%,#b8862e);color:#2a1d12;text-decoration:none;font-weight:800;font-size:16px;border:1px solid #a8792a;box-shadow:0 6px 18px rgba(184,134,46,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 @media(prefers-reduced-motion:no-preference){.btn.pulse{animation:bpulse 1s ease-out 2}@keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(212,169,79,.7)}100%{box-shadow:0 0 0 18px rgba(212,169,79,0)}}}
 footer .biz{margin:12px 0 0}footer a{color:inherit}
@@ -355,7 +358,8 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
       <h2 id="t3">여기까지가 절반이에요</h2>
       <div id="paid"></div>
       <div class="cta">
-        <button class="btn gold" type="button" id="buy">덮어 둔 답 보기 · 7,900원</button>
+        <p class="promo" id="promo" hidden></p>
+        <button class="btn gold" type="button" id="buy">덮어 둔 답 보기</button>
         <p class="note" id="buyinc" style="margin:0">AI 맞춤 리포트 1회 · 고민 질문 3회 · 동업자·직원 궁합 1회 · 비책 전체 · 2027년 달마다 흐름 · 좋은 날 고르기<br>결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
         <p class="toast" id="toast"></p>
         <button class="btn ghost" type="button" id="again">다른 생일로 다시 보기</button>
@@ -8918,6 +8922,13 @@ footer .biz{margin:12px 0 0}footer a{color:inherit}
 </script>
 <script>
 {
+// 신년맞이 할인: 마감 전 7,900원, 마감(한국시간 2027-01-31 23:59:59) 지나면 자동으로 정가 9,900원. 서버(saju-pay)도 같은 날짜로 금액 확인
+const PROMO_END=Date.parse('2027-01-31T23:59:59+09:00'),LIST_PRICE=9900,PROMO_PRICE=7900;
+const promoOn=()=>Date.now()<=PROMO_END;
+const curPrice=()=>promoOn()?PROMO_PRICE:LIST_PRICE;
+const WON=()=>curPrice().toLocaleString('ko-KR')+'원';
+function promoDday(){const k=d=>Math.floor((d+9*3600e3)/864e5);const n=k(PROMO_END)-k(Date.now());return n<=0?'오늘 마감':'D-'+n}
+const promoLine=()=>promoOn()?`<b>신년맞이 할인가 ${PROMO_PRICE.toLocaleString('ko-KR')}원</b> <span class="dday">${promoDday()}</span><br>2027년 1월 31일(일)까지 · 이후 정가 ${LIST_PRICE.toLocaleString('ko-KR')}원`:'';
 const ST='갑을병정무기경신임계',BR='자축인묘진사오미신유술해';
 const STH='甲乙丙丁戊己庚辛壬癸',BRH='子丑寅卯辰巳午未申酉戌亥';
 const EL=['목','화','토','금','수'],ELH=['木','火','土','金','水'],ELC=['--wood','--fire','--earth','--metal','--water'];
@@ -9149,9 +9160,10 @@ function renderPaid(r){
       <div class="lock"><h3>동업자·직원과 일 궁합</h3><p>생일 하나만 더 넣으면 돈 문제에서 맞는지 봐요</p><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div>
       <div class="lock"><h3>사장님만의 비책 전체</h3><p>행운의 색·방향·숫자, 맞는 업종, 바로 할 실천과 덜어낼 버릇</p><div class="ln" style="width:80%"></div><div class="ln" style="width:58%"></div></div>
       <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
-    $('buy').style.display='';$('buyinc').style.display='';return;
+    $('buy').textContent='덮어 둔 답 보기 · '+WON();$('buy').style.display='';$('buyinc').style.display='';
+    const pr=$('promo');pr.innerHTML=promoLine();pr.hidden=!promoOn();return;
   }
-  $('t3').textContent='상세 리포트';$('buy').style.display='none';$('buyinc').style.display='none';$('toast').style.display='none';
+  $('t3').textContent='상세 리포트';$('promo').hidden=true;$('buy').style.display='none';$('buyinc').style.display='none';$('toast').style.display='none';
   const mo=monthly(r);
   const hi=mo.filter(x=>x.hi).map(x=>`${x.m}월`),lo=mo.filter(x=>x.lo).map(x=>`${x.m}월`);
   const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
@@ -9300,12 +9312,12 @@ function renderHooks(r){
   const gap=zero.includes(2)?'돈을 담는 그릇(재성)이 비어 있어요. 번 돈이 어디로 새는지부터 막아야 하는 사주예요.':zero.includes(1)?'만들고 알리는 힘(식상)이 비어 있어요. 실력이 있어도 손님에게 안 보이는 구조예요.':zero.includes(3)?'규율·책임(관성)이 비어 있어요. 사람과 돈이 기준 없이 흘러가기 쉬운 사주예요.':zero.includes(4)?'배움·도움(인성)이 비어 있어요. 기댈 곳 없이 혼자 버티다 지치기 쉬운 사주예요.':zero.includes(0)?'나와 같은 힘(비겁)이 비어 있어요. 경쟁이 붙으면 쉽게 밀리기 쉬운 사주예요.':`${GRPN[hi]}이 가장 강해요. 이 강점이 곧 함정이 되는 지점이 있어요.`;
   hm.innerHTML=`<p class="hk">사장님 사주의 <b>숨은 약점</b> 하나</p><p>${gap}</p>
     <ul class="blur" aria-hidden="true"><li>강점을 돈으로 바꾸는 방법 ●●●●●●●●●●●●</li><li>돈이 새는 패턴과 막는 법 ●●●●●●●●●●</li><li>사람을 쓸 때 꼭 지킬 것 ●●●●●●●●●●●</li></ul>
-    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · 7,900원 →</a>`;
+    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · ${WON()} →</a>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
   const mo=monthly(r),good=mo.filter(x=>x.sc===3).length,bad=mo.filter(x=>x.sc===0).length;
   hy.innerHTML=`<p class="hk">2027년, 사장님께는 <b>돈이 붙는 달 ${good}번</b>${bad?`, <b>돈이 새는 달 ${bad}번</b>`:''}이 있어요.</p>
     <div class="mchips" aria-hidden="true">${[...mo].sort((a,b)=>b.sc-a.sc).map(x=>`<span class="${x.sc===3?'g':x.sc===0?'b':''}">●월</span>`).join('')}</div>
     <p class="hk3">개업·계약 최고의 날 <b>1위</b> <span class="blurtxt" id="hook_day">2027년 ●월 ●●일 (●)</span></p>
-    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · 7,900원 →</a>`;
+    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · ${WON()} →</a>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
   hm.hidden=hy.hidden=false;
   [hm,hy].forEach(h=>h.querySelector('.hbtn').addEventListener('click',e=>{e.preventDefault();goTo('go-paid');setTimeout(()=>{const b=$('buy');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')},500)}));
   setTimeout(()=>{try{const B=bestYear(r)[0];if(B&&$('hook_day'))$('hook_day').textContent=`2027년 ${B.t.getMonth()+1}월 ●●일 (${WD[B.t.getDay()]})`}catch(_){}},60);
@@ -9433,7 +9445,7 @@ $('f').addEventListener('submit',e=>{
 // ── 결제 (포트원 V2 · 이지페이) ──────────────────────────────
 // 결제창 → 서버(saju-pay)가 포트원에 결제 확인 → 이용권(token) 발급 → 이 기기에 저장(생일 입력값과 함께, 서버로는 생일을 보내지 않음)
 const PAY_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-pay';
-const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103',PRICE=7900;
+const STORE_ID='store-466c9bc9-469c-4ff1-a773-efb7a6530d89',CHANNEL_KEY='channel-key-11a49431-3a32-4fb0-9c3c-a19ea9c3f103';
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},LSset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let ORDER=LS('saju_order_v1');
 // 관리자 보기: daon.io.kr/saju/#admin=<관리자 이용권> 로 한 번 열면 이 기기에 저장되어, 어떤 생일이든 결제 후 화면을 그대로 봄(AI 풀이 포함). #admin=off 로 해제
@@ -9465,7 +9477,7 @@ $('buy').addEventListener('click',async()=>{
   LSset('saju_pending_v1',{pid,v});
   const btn=$('buy');btn.disabled=true;
   try{
-    const resp=await PortOne.requestPayment({storeId:STORE_ID,channelKey:CHANNEL_KEY,paymentId:pid,orderName:'사장님사주 상세 리포트',totalAmount:PRICE,currency:'CURRENCY_KRW',payMethod:'CARD',redirectUrl:location.origin+location.pathname});
+    const resp=await PortOne.requestPayment({storeId:STORE_ID,channelKey:CHANNEL_KEY,paymentId:pid,orderName:'사장님사주 상세 리포트',totalAmount:curPrice(),currency:'CURRENCY_KRW',payMethod:'CARD',redirectUrl:location.origin+location.pathname});
     if(!resp||resp.code){say(resp&&resp.message?resp.message:'결제가 취소됐어요.');return}
     await confirmPay(pid,v);
   }catch(x){say('결제창을 여는 중 문제가 생겼어요. 다시 시도해 주세요.')}
