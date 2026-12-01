@@ -8843,23 +8843,28 @@ function monthly(r){
   return rows.map(x=>({...x,hi:top.includes(x),lo:x.sc===0||(x.sc<=1&&x.ch)}));
 }
 
-function taekil(r){
+function taekil(r,y,m){
   const day=r.P[2][0],me=r.P[2][1],yb=r.P[0][1];
-  const now=new Date(),c=[];
-  for(let i=1;i<=90;i++){
-    const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
-    const e=Solar.fromYmdHms(t.getFullYear(),t.getMonth()+1,t.getDate(),12,0,0).getLunar().getEightChar();
+  const today=new Date();today.setHours(0,0,0,0);
+  const last=new Date(y,m,0).getDate(),c=[];
+  for(let d=1;d<=last;d++){
+    const t=new Date(y,m-1,d);if(t<=today)continue;
+    const e=Solar.fromYmdHms(y,m,d,12,0,0).getLunar().getEightChar();
     const[ds,db]=gzOf(e,'getDay');
     if(chung(db,me)||chung(db,yb))continue;
     const ss=sipsin(day,ds);let sc=SCORE[ss]*2;
     if(HAP6[db]===me)sc+=2;if(Math.abs(ds-day)===5)sc+=1;
-    if(sc>=6)c.push({t,ds,db,ss,sc,hap:HAP6[db]===me});
+    c.push({t,ds,db,ss,sc,hap:HAP6[db]===me});
   }
   c.sort((a,b)=>b.sc-a.sc||a.t-b.t);
-  const pick=[];for(const x of c){if(pick.every(p=>Math.abs(p.t-x.t)>=7*864e5))pick.push(x);if(pick.length===3)break}
+  const pick=[];
+  for(const gap of [5,3,1]){for(const x of c){if(pick.length===3)break;if(x.sc<4||pick.includes(x))continue;if(pick.every(p=>Math.abs(p.t-x.t)>=gap*864e5))pick.push(x)}if(pick.length===3)break}
   return pick.sort((a,b)=>a.t-b.t);
 }
-
+function dayList(r,y,m){
+  const dd=taekil(r,y,m);
+  return dd.length?dd.map(x=>`<div><b>${x.t.getMonth()+1}월 ${x.t.getDate()}일 (${WD[x.t.getDay()]}) · ${STH[x.ds]}${BRH[x.db]}일</b><p>${x.ss}의 날${x.hap?', 내 일지와 합':''}${x.sc>=6?' · 추천':''}. ${DTXT[x.ss]}</p></div>`).join(''):'<div><p>이 달에는 남은 날 중 기준을 넘는 날이 없어요. 다른 달을 골라보세요.</p></div>';
+}
 const REL={'정재':'내가 관리하고 챙기는 사람. 실무와 돈 관리를 맡기면 잘 맞아요.','편재':'일을 크게 벌여주는 사람. 영업·확장 담당으로 좋지만 정산은 매달 확인하세요.','식신':'내가 키워주고 먹여주는 관계. 내가 더 퍼주게 되니 역할과 보상을 미리 정하세요.','상관':'내가 아이디어를 주고 상대가 움직이는 관계. 말이 엇갈리기 쉬우니 지시는 글로 남기세요.','정관':'나를 바로잡아 주는 사람. 원칙과 관리를 맡기면 든든해요.','편관':'나를 압박하는 기운이 있는 사람. 주도권 다툼이 생기기 쉬워 결정권을 나눠 두세요.','정인':'나를 도와주고 받쳐주는 사람. 조언자·후원자로 좋은 관계예요.','편인':'다른 시각을 주는 사람. 기획에는 좋지만 실행 속도가 맞는지 확인하세요.','비견':'나와 비슷한 사람. 동등한 동업이 되기 쉬워 몫을 반드시 문서로 나누세요.','겁재':'나와 비슷하지만 내 몫을 가져가기 쉬운 사람. 돈이 얽히는 동업은 특히 신중하게.'};
 
 function gunghap(r,v2){
@@ -8888,19 +8893,21 @@ function renderPaid(r){
     P.innerHTML=`<div class="locks">
       <div class="lock"><h3>2027년 달마다 매출 흐름</h3><p>열두 달 중 밀어붙일 달과 아낄 달</p><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div></div>
       <div class="lock"><h3>동업자·직원과 일 궁합</h3><p>생일 하나만 더 넣으면 돈 문제에서 맞는지 봐요</p><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div>
-      <div class="lock"><h3>개업·계약하기 좋은 날 3곳</h3><p>앞으로 3개월 안에서 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
+      <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
     $('buy').style.display='';return;
   }
   $('t3').textContent='상세 리포트';$('buy').style.display='none';
   const mo=monthly(r);
   const hi=mo.filter(x=>x.hi).map(x=>`${x.m}월`),lo=mo.filter(x=>x.lo).map(x=>`${x.m}월`);
-  const dd=taekil(r);
+  const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
+  const def=opts[1];
   P.innerHTML=`<h3 class="sub">2027년 달마다 매출 흐름</h3>
     <p class="note" style="margin:0 0 10px">밀어붙일 달: <b>${hi.join(', ')||'뚜렷한 달 없음'}</b>${lo.length?` · 아낄 달: <b>${lo.join(', ')}</b>`:''}. 사주의 달은 절기로 바뀌어서 각 달은 그달 4~8일경 시작해요.</p>
     <div class="mon">${mo.map(x=>`<div class="mrow${x.hi?' hi':''}${x.lo?' lo':''}"><div><b>${x.m}월</b><br><small>${x.y===2028?'2028':''}</small></div><div><span class="st">${stars(x.sc)}</span><br><small>${STH[x.ms]}${BRH[x.mb]} · ${x.ss}</small></div><p>${MTXT[x.ss]}${x.ch?' <small>(내 일지와 부딪히는 달이라 변동이 커요)</small>':''}</p></div>`).join('')}</div>
 
-    <h3 class="sub">개업·계약하기 좋은 날 3곳</h3>
-    <div class="days">${dd.length?dd.map(x=>`<div><b>${x.t.getFullYear()}.${x.t.getMonth()+1}.${x.t.getDate()} (${WD[x.t.getDay()]}) · ${STH[x.ds]}${BRH[x.db]}일</b><p>${x.ss}의 날${x.hap?', 내 일지와 합':''}. ${DTXT[x.ss]}</p></div>`).join(''):'<div><p>앞으로 90일 안에 기준을 넘는 날이 없어요. 기간을 넓혀 다시 볼게요.</p></div>'}</div>
+    <h3 class="sub">개업·계약하기 좋은 날</h3>
+    <label style="margin-bottom:10px">원하는 달을 고르세요<select id="tk_m">${opts.map(([y,m])=>`<option value="${y}-${m}"${y===def[0]&&m===def[1]?' selected':''}>${y}년 ${m}월</option>`).join('')}</select></label>
+    <div class="days" id="tk_out">${dayList(r,def[0],def[1])}</div>
     <p class="note">내 일지·년지와 부딪히는 날은 뺐어요. 손 없는 날·요일 같은 다른 기준은 따로 챙기세요.</p>
 
     <h3 class="sub">동업자·직원과 일 궁합</h3>
@@ -8913,6 +8920,7 @@ function renderPaid(r){
     <button class="btn ghost" type="button" id="p_go" style="width:100%">상대와 궁합 보기</button>
     <p class="err" id="p_err"></p>
     <div class="card" id="p_out" style="display:none"></div>`;
+  $('tk_m').addEventListener('change',e=>{const[y,m]=e.target.value.split('-').map(Number);$('tk_out').innerHTML=dayList(r,y,m)});
   $('p_go').addEventListener('click',()=>{
     const n=id=>parseInt($(id).value,10),v2={cal:$('p_cal').value,y:n('p_y'),m:n('p_m'),d:n('p_d')};
     if(!(v2.y>=1920&&v2.y<=2025&&v2.m>=1&&v2.m<=12&&v2.d>=1&&v2.d<=31)){$('p_err').textContent='상대 생년월일을 다시 확인해주세요.';return}
