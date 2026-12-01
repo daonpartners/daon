@@ -135,12 +135,24 @@ ul.todo li::before{content:"✓";position:absolute;left:13px;top:10px;color:var(
 @media(max-width:600px){.rb{padding:0 14px 14px 14px}}
 .ai .cur::after{content:"▍";color:var(--seal);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
 textarea{font:16px/1.5 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:84px;resize:vertical}
+.qnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.qin{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.qin::-webkit-scrollbar{display:none}
+.qin a{flex:none;font-size:14px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap}
+.qin a.home{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.qin a.on{border-color:var(--seal);color:var(--seal);font-weight:700}
+html{scroll-padding-top:64px}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:21;width:56px;height:56px;border-radius:50%;border:0;background:var(--seal);color:#fff;font:700 20px/1 "Noto Sans KR",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center;align-content:center}
+.totop[hidden],.qnav[hidden]{display:none}
+.totop small{display:block;font-size:10px;font-weight:500;margin-top:2px}
 footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
 @media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}form{padding:16px}}
 @media(prefers-reduced-motion:no-preference){#out.show{animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 </style>
 </head>
 <body>
+<nav class="qnav" id="qnav" hidden aria-label="바로가기"><div class="qin" id="qin"></div></nav>
+<button class="totop" id="totop" type="button" aria-label="맨 위로" hidden>↑<small>맨 위로</small></button>
 <div class="wrap">
   <div class="seal">運</div>
   <h1>사장님 사주, 장부 펴듯 봅니다</h1>
@@ -168,7 +180,7 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
   </form>
 
   <div id="out" aria-live="polite">
-    <section>
+    <section id="go-board">
       <h2 id="t1">사주 명식</h2>
       <div class="board" id="board"></div>
       <p class="note" id="calc"></p>
@@ -180,18 +192,18 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
       <p class="note" id="ohn"></p>
     </section>
 
-    <section>
+    <section id="go-struct">
       <h2>사주 구조, 다섯 가지 힘</h2>
       <div class="bars" id="grp"></div>
       <div class="card" id="grpTxt" style="margin-top:12px"></div>
     </section>
 
-    <section>
+    <section id="go-me">
       <h2 id="t2">사장님의 장사 체질</h2>
       <div class="card" id="me"></div>
     </section>
 
-    <section>
+    <section id="go-2027">
       <h2>2027년 정미년, 사업 흐름</h2>
       <div class="card" id="y27"></div>
     </section>
@@ -202,7 +214,7 @@ footer{margin-top:48px;font-size:13px;color:var(--mute);border-top:1px solid var
       <p class="note">빨간 테두리가 지금 지나고 있는 대운이에요. 나이는 한국 나이 기준입니다.</p>
     </section>
 
-    <section>
+    <section id="go-paid">
       <h2 id="t3">여기까지가 절반이에요</h2>
       <div id="paid"></div>
       <div class="cta">
@@ -8979,7 +8991,7 @@ function renderPaid(r){
   const hi=mo.filter(x=>x.hi).map(x=>`${x.m}월`),lo=mo.filter(x=>x.lo).map(x=>`${x.m}월`);
   const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
   const def=opts[1];
-  P.innerHTML=`<h3 class="sub" style="margin-top:0">AI 맞춤 사주 리포트</h3>
+  P.innerHTML=`<h3 class="sub" id="go-ai" style="margin-top:0">AI 맞춤 사주 리포트</h3>
     <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
     <button class="btn" type="button" id="ai_go" style="width:100%">AI 리포트 쓰기</button>
     <div class="card ai" id="ai_out" style="display:none;margin-top:12px"></div>
@@ -8987,7 +8999,7 @@ function renderPaid(r){
     <textarea id="q_in" maxlength="300" placeholder="예: 내년 봄에 2호점을 내도 될까요? / 지금 가게를 정리하고 업종을 바꿔도 될까요?"></textarea>
     <button class="btn ghost" type="button" id="q_go" style="width:100%;margin-top:8px">고민 물어보기</button>
     <div class="card ai" id="q_out" style="display:none;margin-top:12px"></div>
-    <h3 class="sub">2027년 달마다 매출 흐름</h3>
+    <h3 class="sub" id="go-month">2027년 달마다 매출 흐름</h3>
     <p class="note" style="margin:0 0 10px">밀어붙일 달: <b>${hi.join(', ')||'뚜렷한 달 없음'}</b>${lo.length?` · 아낄 달: <b>${lo.join(', ')}</b>`:''}. 사주의 달은 절기로 바뀌어서 각 달은 그달 4~8일경 시작해요.</p>
     <div class="mon">${mo.map(x=>`<div class="mrow${x.hi?' hi':''}${x.lo?' lo':''}"><div><b>${x.m}월</b><br><small>${x.y===2028?'2028':''}</small></div><div><span class="st">${stars(x.sc)}</span><br><small>${STH[x.ms]}${BRH[x.mb]} · ${x.ss}</small></div><p>${MTXT[x.ss]}${x.ch?' <small>(내 일지와 부딪히는 달이라 변동이 커요)</small>':''}</p></div>`).join('')}</div>
 
@@ -8996,7 +9008,7 @@ function renderPaid(r){
     <div class="days" id="tk_out">${dayList(r,def[0],def[1])}</div>
     <p class="note">내 일지·년지와 부딪히는 날은 뺐어요. 손 없는 날·요일 같은 다른 기준은 따로 챙기세요.</p>
 
-    <h3 class="sub">동업자·직원과 일 궁합</h3>
+    <h3 class="sub" id="go-match">동업자·직원과 일 궁합</h3>
     <p class="note" style="margin:0 0 10px">상대 생일을 넣으면 두 사람의 사주를 나란히 놓고, 돈·역할·2027년 함께 갈 달까지 AI가 풀어드려요.</p>
     <label style="margin-bottom:8px">상대와 관계<select id="p_rel"><option>동업자</option><option>직원</option><option>거래처</option><option>함께 장사하는 가족·배우자</option></select></label>
     <form class="pf" id="pf" novalidate>
@@ -9031,7 +9043,7 @@ function renderPaid(r){
   });
 }
 let lastR=null;
-window.addEventListener('hashchange',()=>{if(lastR)renderPaid(lastR)});
+window.addEventListener('hashchange',()=>{if(lastR){renderPaid(lastR);buildNav()}});
 
 const GRP=['비겁','식상','재성','관성','인성'],GRPN=['나와 같은 힘(비겁)','표현·생산(식상)','돈·거래(재성)','규율·책임(관성)','배움·도움(인성)'];
 const grpOf=ss=>({'비견':0,'겁재':0,'식신':1,'상관':1,'편재':2,'정재':2,'편관':3,'정관':3,'편인':4,'정인':4})[ss];
@@ -9134,6 +9146,28 @@ async function runAI(r,v,mode,q,out,btn,text){
   finally{btn.disabled=false;btn.textContent=label}
 }
 
+function buildNav(){
+  const preview=location.hash==='#preview';
+  const L=[['top','처음으로'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027']];
+  if(preview)L.push(['go-ai','AI 리포트'],['go-month','월별'],['go-match','궁합']);else L.push(['go-paid','상세 리포트']);
+  $('qin').innerHTML=L.map(([id,t])=>`<a href="#${id==='top'?'':id}" data-go="${id}"${id==='top'?' class="home"':''}>${t}</a>`).join('');
+  $('qnav').hidden=false;
+  $('qin').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goTo(a.dataset.go)}));
+}
+function goTo(id){
+  const sm=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  if(id==='top'){window.scrollTo({top:0,behavior:sm});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},400);return}
+  const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:sm,block:'start'});
+}
+$('totop').addEventListener('click',()=>goTo('top'));
+let tick=false;
+window.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;
+  $('totop').hidden=window.scrollY<600;
+  if($('qnav').hidden)return;
+  let cur='';$('qin').querySelectorAll('a[data-go]').forEach(a=>{const el=document.getElementById(a.dataset.go);if(el&&el.getBoundingClientRect().top<120)cur=a.dataset.go});
+  $('qin').querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));
+})},{passive:true});
+
 const cs=$('cs'),cl=$('cl');
 [cs,cl].forEach(e=>e.addEventListener('change',()=>{$('leapw').hidden=!cl.checked}));
 $('notime').addEventListener('change',e=>{$('hh').disabled=$('mm').disabled=e.target.checked});
@@ -9145,11 +9179,11 @@ $('f').addEventListener('submit',e=>{
   if(bad){$('err').textContent=bad;return}
   try{
     if(v.cal==='solar'){const t=new Date(Date.UTC(v.y,v.m-1,v.d));if(t.getUTCMonth()!==v.m-1)throw new Error('그 달에는 그 날짜가 없어요.')}
-    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderPaid(r);
+    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderPaid(r);buildNav();
   }catch(x){$('err').textContent=x&&x.message&&/[가-힣]/.test(x.message)?x.message:'날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지, 윤달인지 확인해주세요.'}
 });
 $('buy').addEventListener('click',()=>{$('toast').style.display='block'});
-$('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});$('y').focus()});
+$('again').addEventListener('click',()=>goTo('top'));
 }
 </script>
 </body>
