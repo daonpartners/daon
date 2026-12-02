@@ -195,6 +195,7 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .y5{display:grid;gap:8px}.y5 .yr{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .y5 .yr b{font-size:16px}.y5 .ybar{height:10px;border-radius:6px;background:light-dark(#efe7d8,#2a2416);overflow:hidden;margin:4px 0}.y5 .ybar i{display:block;height:100%;background:linear-gradient(90deg,#d4a94f,#c8322a)}
 .y5 p{margin:2px 0 0;font-size:13.5px;line-height:1.5}.y5 .dy{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#2a1d12;color:#f3d68e;font-size:11.5px}
+.hkone{margin:8px 0 0;text-align:center;font-size:12.5px;color:#6b5332}.hkone b{color:#c8322a}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
 .plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
 .plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
@@ -9375,7 +9376,8 @@ function bindPremium(r){
 }
 
 let lastR=null;
-window.addEventListener('hashchange',()=>{if(lastR){renderPaid(lastR);buildNav()}});
+window.addEventListener('hashchange',()=>{if(/^#admin=/.test(location.hash)){location.reload();return} // 열려 있는 화면에 관리자 링크를 붙여 넣은 경우
+  if(lastR){renderPaid(lastR);buildNav()}});
 
 const GRP=['비겁','식상','재성','관성','인성'],GRPN=['나와 같은 힘(비겁)','표현·생산(식상)','돈·거래(재성)','규율·책임(관성)','배움·도움(인성)'];
 const grpOf=ss=>({'비견':0,'겁재':0,'식신':1,'상관':1,'편재':2,'정재':2,'편관':3,'정관':3,'편인':4,'정인':4})[ss];
@@ -9476,7 +9478,7 @@ function renderTip(r){
   h+=`<p style="margin:0">${B.why}</p>`;
   if(!isOpen(r)){
     h+=`<div class="tiplock"><div class="tipgrid" aria-hidden="true"><div><span>행운의 색</span><em>●●●●</em></div><div><span>좋은 방향</span><em>●●</em></div><div><span>좋은 숫자</span><em>●·●</em></div><div><span>맞는 업종 결</span><em>●●·●●·●●●</em></div></div><ul class="tipdo" aria-hidden="true"><li>●●●●●●●●●●●●●●●●</li><li>●●●●●●●●●●●●●</li><li class="x">●●●●●●●●●●●●●●●●●●</li></ul>
-      <div class="tipcover"><b>🔒 비책 전체는 결제 후 공개</b><span>행운의 색·방향·숫자, 맞는 업종, 가게에서 바로 할 실천 3가지, 덜어낼 버릇까지</span><a href="#" id="tip_buy">상세 리포트에서 보기 →</a></div></div>`;
+      <div class="tipcover"><b>🔒 비책 전체는 결제 후 공개</b><span>행운의 색·방향·숫자, 맞는 업종, 가게에서 바로 할 실천 3가지, 덜어낼 버릇까지</span><a href="#" id="tip_buy">상세 리포트에서 보기 →</a><span style="display:block;font-size:12px;margin-top:4px">한 번 결제로 전부 열려요</span></div></div>`;
     $('tip').innerHTML=h;$('tip_buy').addEventListener('click',e=>{e.preventDefault();goTo('go-paid')});return;
   }
   h+=`<div class="tipgrid"><div><span>행운의 색</span><em>${T.c}</em></div><div><span>좋은 방향</span><em>${T.d}</em></div><div><span>좋은 숫자</span><em>${T.n}</em></div><div><span>맞는 업종 결</span><em>${T.biz}</em></div></div>`;
@@ -9501,12 +9503,12 @@ function renderHooks(r){
   const gap=zero.includes(2)?'돈을 담는 그릇(재성)이 비어 있어요. 번 돈이 어디로 새는지부터 막아야 하는 사주예요.':zero.includes(1)?'만들고 알리는 힘(식상)이 비어 있어요. 실력이 있어도 손님에게 안 보이는 구조예요.':zero.includes(3)?'규율·책임(관성)이 비어 있어요. 사람과 돈이 기준 없이 흘러가기 쉬운 사주예요.':zero.includes(4)?'배움·도움(인성)이 비어 있어요. 기댈 곳 없이 혼자 버티다 지치기 쉬운 사주예요.':zero.includes(0)?'나와 같은 힘(비겁)이 비어 있어요. 경쟁이 붙으면 쉽게 밀리기 쉬운 사주예요.':`${GRPN[hi]}이 가장 강해요. 이 강점이 곧 함정이 되는 지점이 있어요.`;
   hm.innerHTML=`<p class="hk">사장님 사주의 <b>숨은 약점</b> 하나</p><p>${gap}</p>
     <ul class="blur" aria-hidden="true"><li>강점을 돈으로 바꾸는 방법 ●●●●●●●●●●●●</li><li>돈이 새는 패턴과 막는 법 ●●●●●●●●●●</li><li>사람을 쓸 때 꼭 지킬 것 ●●●●●●●●●●●</li></ul>
-    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · ${WON()} →</a>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
+    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · ${WON()} →</a><p class="hkone">한 번 결제로 잠긴 내용이 <b>전부</b> 열려요 · 성향 리포트 · 2027 달력 · 비책 · 맞는 업종</p>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
   const mo=monthly(r),good=mo.filter(x=>x.sc===3).length,bad=mo.filter(x=>x.sc===0).length;
   hy.innerHTML=`<p class="hk">2027년, 사장님께는 <b>돈이 붙는 달 ${good}번</b>${bad?`, <b>돈이 새는 달 ${bad}번</b>`:''}이 있어요.</p>
     <div class="mchips" aria-hidden="true">${[...mo].sort((a,b)=>b.sc-a.sc).map(x=>`<span class="${x.sc===3?'g':x.sc===0?'b':''}">●월</span>`).join('')}</div>
     <p class="hk3">개업·계약 최고의 날 <b>1위</b> <span class="blurtxt" id="hook_day">2027년 ●월 ●●일 (●)</span></p>
-    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · ${WON()} →</a>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
+    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · ${WON()} →</a><p class="hkone">한 번 결제로 잠긴 내용이 <b>전부</b> 열려요 · 성향 리포트 · 2027 달력 · 비책 · 맞는 업종</p>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
   hm.hidden=hy.hidden=false;
   [hm,hy].forEach(h=>h.querySelector('.hbtn').addEventListener('click',e=>{e.preventDefault();goTo('go-paid');setTimeout(()=>{const b=$('buy');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')},500)}));
   setTimeout(()=>{try{const B=bestYear(r)[0];if(B&&$('hook_day'))$('hook_day').textContent=`2027년 ${B.t.getMonth()+1}월 ●●일 (${WD[B.t.getDay()]})`}catch(_){}},60);
