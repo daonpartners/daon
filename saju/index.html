@@ -184,6 +184,17 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .ev{font-style:normal;display:inline-block;margin:0 2px;padding:0 7px;border-radius:999px;border:1px solid #d9bf86;background:light-dark(#fbf3e2,#2a2416);color:light-dark(#8a5a12,#e8c070);font-size:.78em;font-weight:700;line-height:1.7;white-space:nowrap;vertical-align:1px}
 .next{margin-top:14px;padding:12px;border:1px dashed #c8a45a;border-radius:12px}.next>span{display:block;font-size:13px;font-weight:700;color:#8a5a12;margin-bottom:8px}
 .next button{display:block;width:100%;text-align:left;margin:6px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14.5px inherit;cursor:pointer;line-height:1.45}.next button::after{content:" →";color:#c8322a}
+.bizsel{display:block;margin:0 0 12px}
+.bizres{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:light-dark(#faf6ee,#221d16);border:1px solid var(--line)}
+.bizres .gr{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 15px "Noto Sans KR",sans-serif;color:#fff;text-align:center;line-height:1.15}
+.bizres p{margin:0;font-size:14.5px;line-height:1.6}.bizres b{font-size:16px}
+.g3{background:#c8322a}.g2{background:#b8862e}.g1{background:#7a7064}.g0{background:#4a4a4a}
+.biztop{margin-top:12px}.biztop ol{margin:6px 0 0;padding-left:20px;line-height:1.9}
+.adtype{font:800 19px "Nanum Myeongjo",serif;margin:0 0 6px}.adch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.adch span{padding:4px 10px;border-radius:999px;background:light-dark(#fbf3e2,#2a2416);border:1px solid #d9bf86;font-size:13.5px;font-weight:600}
+.adcta{display:block;margin-top:12px;padding:14px;border-radius:10px;background:#1E9C80;color:#fff;text-decoration:none;font-weight:800;text-align:center}.adcta small{display:block;font-weight:400;opacity:.9;margin-top:2px}
+.y5{display:grid;gap:8px}.y5 .yr{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.y5 .yr b{font-size:16px}.y5 .ybar{height:10px;border-radius:6px;background:light-dark(#efe7d8,#2a2416);overflow:hidden;margin:4px 0}.y5 .ybar i{display:block;height:100%;background:linear-gradient(90deg,#d4a94f,#c8322a)}
+.y5 p{margin:2px 0 0;font-size:13.5px;line-height:1.5}.y5 .dy{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#2a1d12;color:#f3d68e;font-size:11.5px}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
 .plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
 .plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
@@ -365,6 +376,17 @@ footer a{color:inherit}
       <h2>2027년 정미년, 사업 흐름</h2>
       <div class="card" id="y27"></div>
       <div class="hook" id="hook_y" hidden></div>
+    </section>
+
+    <section id="go-biz">
+      <h2>내 업종 궁합</h2>
+      <div class="card" id="biz"></div>
+      <p class="note">업종의 오행은 전통 명리의 업종 분류를 따랐어요. 학파마다 조금씩 다르고, 업종 궁합보다 운영 방식이 성패에 더 큰 영향을 줍니다.</p>
+    </section>
+
+    <section id="go-ad">
+      <h2>내 사주에 맞는 홍보 방식</h2>
+      <div class="card" id="ad"></div>
     </section>
 
     <section>
@@ -9100,32 +9122,51 @@ function monthly(r){
 }
 
 // ── 택일: 사주(일간과 그날 천간의 십신·일지 합·충) + 전통 택일(그날 宜에 開市·立券·交易, 忌에 開市 여부, 황도일) + 손 없는 날(음력 끝자리 9·0) + 그달 점수 ──
-function dayInfo(r,t){
+// 목적별 택일: 그 목적이 만세력 宜에 있으면 가산, 忌에 있으면 제외
+const PUR={open:{n:'개업',yi:['开市'],ji:['开市']},deal:{n:'계약',yi:['立券','交易'],ji:['立券','交易']},move:{n:'가게 이전',yi:['移徙','入宅'],ji:['移徙','入宅']},build:{n:'인테리어·공사 시작',yi:['动土','修造'],ji:['动土','修造']},sign:{n:'간판 달기',yi:['挂匾','安门'],ji:['挂匾']},hire:{n:'직원 채용',yi:['进人口'],ji:['进人口']}};
+function dayInfo(r,t,k){
   const day=r.P[2][0],me=r.P[2][1],yb=r.P[0][1];
   const L=Solar.fromYmdHms(t.getFullYear(),t.getMonth()+1,t.getDate(),12,0,0).getLunar(),e=L.getEightChar();
   const[ds,db]=gzOf(e,'getDay');
   if(chung(db,me)||chung(db,yb))return null;
+  k=k||'open';const Pk=PUR[k]||PUR.open;
   const yi=L.getDayYi(),ji=L.getDayJi();
-  if(ji.includes('开市')||ji.includes('诸事不宜'))return null;
+  if(Pk.ji.some(x=>ji.includes(x))||ji.includes('诸事不宜'))return null;
   const ss=sipsin(day,ds),hap=HAP6[db]===me;
   const saju=SCORE[ss]*2+(hap?2:0)+(Math.abs(ds-day)===5?1:0);
-  const open=yi.includes('开市'),deal=yi.includes('立券')||yi.includes('交易');
+  const open=yi.includes('开市'),deal=yi.includes('立券')||yi.includes('交易'),fit=Pk.yi.some(x=>yi.includes(x));
   const ld=L.getDay(),son=ld%10===9||ld%10===0,hw=L.getDayTianShenType()==='黄道';
   const[ms]=gzOf(e,'getMonth'),msc=SCORE[sipsin(day,ms)];
-  const total=saju+(open?3:0)+(deal?1:0)+(son?2:0)+(hw?1:0)+msc;
-  return {t,ds,db,ss,hap,saju,open,deal,son,hw,msc,total,lm:L.getMonth(),ld};
+  const total=saju+(fit?3:0)+(k==='open'&&deal?1:0)+(son?2:0)+(hw?1:0)+msc;
+  return {t,ds,db,ss,hap,saju,open,deal,fit,k,son,hw,msc,total,lm:L.getMonth(),ld};
 }
 function pickDays(list,n,gap){
   const pick=[];
   for(const g of [gap,Math.ceil(gap/2),1]){for(const x of list){if(pick.length===n)break;if(pick.includes(x))continue;if(pick.every(p=>Math.abs(p.t-x.t)>=g*864e5))pick.push(x)}if(pick.length===n)break}
   return pick;
 }
-function taekil(r,y,m){
+function taekil(r,y,m,k){
   const today=new Date();today.setHours(0,0,0,0);
   const last=new Date(y,m,0).getDate(),c=[];
-  for(let d=1;d<=last;d++){const t=new Date(y,m-1,d);if(t<=today)continue;const x=dayInfo(r,t);if(x&&x.saju>=4)c.push(x)}
-  c.sort((a,b)=>b.open-a.open||b.total-a.total||a.t-b.t);
+  for(let d=1;d<=last;d++){const t=new Date(y,m-1,d);if(t<=today)continue;const x=dayInfo(r,t,k);if(x&&x.saju>=4)c.push(x)}
+  c.sort((a,b)=>b.fit-a.fit||b.total-a.total||a.t-b.t);
   return pickDays(c,3,5).sort((a,b)=>a.t-b.t);
+}
+// 5년 흐름(2027~2031): 그해 세운 천간·지지의 십신 점수 평균, 내 일지와 충이면 1점 내림. 그해 대운도 함께 표시
+const YTXT={'정재':'매출이 쌓이는 해. 내실을 다지며 단골 매출을 키우세요.','편재':'판이 커지는 해. 확장·새 거래처를 열되 나눠서 거세요.','식신':'상품이 팔리는 해. 대표 상품을 키우고 새 메뉴를 내세요.','정관':'자리를 잡는 해. 법인 전환·정식 계약·인허가에 좋아요.','정인':'도움이 붙는 해. 지원사업·교육·자격으로 기반을 다지세요.','상관':'알리는 해. 홍보는 잘 먹히지만 말·서류 실수를 조심하세요.','편인':'준비하는 해. 큰 확장보다 배우고 정비하세요.','비견':'경쟁이 붙는 해. 가격보다 서비스로 버티세요.','편관':'압박이 큰 해. 무리한 확장은 미루고 체력을 지키세요.','겁재':'돈이 새기 쉬운 해. 동업·보증·빌려주기를 조심하세요.'};
+function fiveYears(r){
+  const day=r.P[2][0],me=r.P[2][1],out=[];
+  for(let y=2027;y<=2031;y++){
+    const e=Solar.fromYmdHms(y,7,1,12,0,0).getLunar().getEightChar();const[ys,yb]=gzOf(e,'getYear');
+    const s1=sipsin(day,ys),s2=sipsin(day,BRM[yb]);let sc=Math.round((SCORE[s1]+SCORE[s2])/2);const ch=chung(yb,me);if(ch)sc=Math.max(0,sc-1);
+    const dy=[...r.yun].reverse().find(d=>d.y<=y),dyNew=r.yun.some(d=>d.y===y);
+    out.push({y,ys,yb,s1,s2,sc,ch,dy,dyNew});
+  }
+  return out;
+}
+function fiveHTML(r){
+  const Y=fiveYears(r),best=Math.max(...Y.map(x=>x.sc));
+  return `<div class="y5">${Y.map(x=>`<div class="yr"><div><b>${x.y}</b><br><small>${STH[x.ys]}${BRH[x.yb]}</small></div><div><span class="st">${stars(x.sc)}</span>${x.sc===best&&best>=2?' <small><b style="color:#c8322a">밀 해</b></small>':''}${x.dyNew&&x.dy?`<span class="dy">대운 ${STH[x.dy.gz[0]]}${BRH[x.dy.gz[1]]} 시작</span>`:''}<div class="ybar"><i style="width:${Math.max(8,x.sc/3*100)}%"></i></div><p>${x.s1}·${x.s2}의 해. ${YTXT[x.s1]}${x.ch?' <small>(내 일지와 부딪히는 해라 변동이 커요)</small>':''}</p></div></div>`).join('')}</div>`;
 }
 function bestYear(r){
   const today=new Date();today.setHours(0,0,0,0);const c=[];
@@ -9134,14 +9175,14 @@ function bestYear(r){
   return pickDays(c,5,14);
 }
 function dayTags(x){
-  const T=[];if(x.saju>=6)T.push('<i class="g">사주 길일</i>');if(x.open)T.push('<i>개업 길일</i>');else if(x.deal)T.push('<i>계약 길일</i>');if(x.son)T.push('<i>손 없는 날</i>');if(x.hw)T.push('<i>황도일</i>');if(x.msc>=3)T.push('<i>좋은 달</i>');
+  const T=[];if(x.saju>=6)T.push('<i class="g">사주 길일</i>');if(x.k&&x.k!=='open'){if(x.fit)T.push(`<i>${PUR[x.k].n} 길일</i>`)}else if(x.open)T.push('<i>개업 길일</i>');else if(x.deal)T.push('<i>계약 길일</i>');if(x.son)T.push('<i>손 없는 날</i>');if(x.hw)T.push('<i>황도일</i>');if(x.msc>=3)T.push('<i>좋은 달</i>');
   return `<span class="dtags">${T.join('')}</span>`;
 }
 function dayCard(x,rank){
   return `<div${rank?' class="best"':''}><b>${rank?`<em>${rank}</em>`:''}${x.t.getFullYear()!==2027?x.t.getFullYear()+'년 ':''}${x.t.getMonth()+1}월 ${x.t.getDate()}일 (${WD[x.t.getDay()]}) · ${STH[x.ds]}${BRH[x.db]}일 <small>음 ${x.lm<0?'윤':''}${Math.abs(x.lm)}.${x.ld}</small></b>${dayTags(x)}<p>${x.ss}의 날${x.hap?', 내 일지와 합':''}. ${DTXT[x.ss]}</p></div>`;
 }
-function dayList(r,y,m){
-  const dd=taekil(r,y,m);
+function dayList(r,y,m,k){
+  const dd=taekil(r,y,m,k);
   return dd.length?dd.map(x=>dayCard(x)).join(''):'<div><p>이 달에는 남은 날 중 기준을 넘는 날이 없어요. 다른 달을 골라보세요.</p></div>';
 }
 const REL={'정재':'내가 관리하고 챙기는 사람. 실무와 돈 관리를 맡기면 잘 맞아요.','편재':'일을 크게 벌여주는 사람. 영업·확장 담당으로 좋지만 정산은 매달 확인하세요.','식신':'내가 키워주고 먹여주는 관계. 내가 더 퍼주게 되니 역할과 보상을 미리 정하세요.','상관':'내가 아이디어를 주고 상대가 움직이는 관계. 말이 엇갈리기 쉬우니 지시는 글로 남기세요.','정관':'나를 바로잡아 주는 사람. 원칙과 관리를 맡기면 든든해요.','편관':'나를 압박하는 기운이 있는 사람. 주도권 다툼이 생기기 쉬워 결정권을 나눠 두세요.','정인':'나를 도와주고 받쳐주는 사람. 조언자·후원자로 좋은 관계예요.','편인':'다른 시각을 주는 사람. 기획에는 좋지만 실행 속도가 맞는지 확인하세요.','비견':'나와 비슷한 사람. 동등한 동업이 되기 쉬워 몫을 반드시 문서로 나누세요.','겁재':'나와 비슷하지만 내 몫을 가져가기 쉬운 사람. 돈이 얽히는 동업은 특히 신중하게.'};
@@ -9224,10 +9265,15 @@ function renderPaid(r){
     <p class="note" style="margin:0 0 10px">밀어붙일 달: <b>${hi.join(', ')||'뚜렷한 달 없음'}</b>${lo.length?` · 아낄 달: <b>${lo.join(', ')}</b>`:''}. 사주의 달은 절기로 바뀌어서 각 달은 그달 4~8일경 시작해요.</p>
     <div class="mon">${mo.map(x=>`<div class="mrow${x.hi?' hi':''}${x.lo?' lo':''}"><div><b>${x.m}월</b><br><small>${x.y===2028?'2028':''}</small></div><div><span class="st">${stars(x.sc)}</span><br><small>${STH[x.ms]}${BRH[x.mb]} · ${x.ss}</small></div><p>${MTXT[x.ss]}${x.ch?' <small>(내 일지와 부딪히는 달이라 변동이 커요)</small>':''}</p></div>`).join('')}</div>
 
+    <h3 class="sub" id="go-5y">2027~2031 5년 사업 흐름</h3>
+    <p class="note" style="margin:0 0 10px">해마다 들어오는 기운(세운)이 사장님께 어떤 힘인지 점수로 봤어요. 확장·정리·이전 같은 큰 결정의 해를 고를 때 참고하세요.</p>
+    ${fiveHTML(r)}
+
     <h3 class="sub">2027년, 사장님께 가장 좋은 개업일 TOP 5</h3>
     <p class="note" style="margin:0 0 10px">사주와 전통 택일, 손 없는 날을 모두 따져 1년 중 가장 좋은 날을 골랐어요.</p>
     <div class="days" id="tk_best">${bestYear(r).map((x,i)=>dayCard(x,i+1)).join('')||'<div><p>올해 남은 날 중 기준을 모두 넘는 날이 없어요. 아래에서 달을 골라 보세요.</p></div>'}</div>
-    <h3 class="sub">원하는 달에서 고르기</h3>
+    <h3 class="sub" id="go-days">목적과 달을 골라 좋은 날 찾기</h3>
+    <label style="margin-bottom:8px">무엇을 할 날인가요?<select id="tk_k">${Object.entries(PUR).map(([k,x])=>`<option value="${k}">${x.n}</option>`).join('')}</select></label>
     <label style="margin-bottom:10px">원하는 달을 고르세요<select id="tk_m">${opts.map(([y,m])=>`<option value="${y}-${m}"${y===def[0]&&m===def[1]?' selected':''}>${y}년 ${m}월</option>`).join('')}</select></label>
     <div class="days" id="tk_out">${dayList(r,def[0],def[1])}</div>
     <p class="note">고르는 기준: ① 사주 — 그날 기운이 사장님께 돈·일이 붙는 날(십신), 내 일지와 합이면 더함, 내 일지·년지와 충인 날은 뺌 ② 전통 택일 — 만세력에 개업(開市)이 좋다고 나온 날 우선, 개업을 꺼리는 날은 뺌, 황도일 가산 ③ 손 없는 날 — 음력 9·10·19·20·29·30일 ④ 그날이 속한 달의 흐름. 이사·인테리어 공사 날짜는 업체 일정과 함께 정하세요.</p>
@@ -9250,7 +9296,8 @@ function renderPaid(r){
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
   {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 사업운 리포트 (저장됨)'}}
   $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
-  $('tk_m').addEventListener('change',e=>{const[y,m]=e.target.value.split('-').map(Number);$('tk_out').innerHTML=dayList(r,y,m)});
+  const tkRun=()=>{const[y,m]=$('tk_m').value.split('-').map(Number);$('tk_out').innerHTML=dayList(r,y,m,$('tk_k').value)};
+  $('tk_m').addEventListener('change',tkRun);$('tk_k').addEventListener('change',tkRun);
   $('p_go').addEventListener('click',e=>{
     const btn=e.currentTarget,n=id=>parseInt($(id).value,10),v2={cal:$('p_cal').value,y:n('p_y'),m:n('p_m'),d:n('p_d')},relType=$('p_rel').value;
     if(!(v2.y>=1920&&v2.y<=2025&&v2.m>=1&&v2.m<=12&&v2.d>=1&&v2.d<=31)){$('p_err').textContent='상대 생년월일을 다시 확인해주세요.';return}
@@ -9385,6 +9432,45 @@ function bochaek(r){
   const yong=pick(cand),most=cnt.indexOf(Math.max(...cnt));
   return {yong,most,cnt,why:A.strong.startsWith('강')?`일간 ${STH[r.P[2][0]]}(${EL[day]})의 힘이 센 사주라, 힘을 밖으로 풀어 주는 기운 중 가장 적은 ${EL[yong]}(${ELH[yong]})${EUL(yong)} 채우는 쪽이 균형이 맞아요.`:A.strong.startsWith('약')?`일간 ${STH[r.P[2][0]]}(${EL[day]})의 힘이 여린 사주라, 나를 받쳐 주는 기운 중 가장 적은 ${EL[yong]}(${ELH[yong]})${EUL(yong)} 채우는 쪽이 균형이 맞아요.`:`힘이 고르게 나뉜 사주라, 가장 적은 ${EL[yong]}(${ELH[yong]})${EUL(yong)} 채워 빈 곳을 메우는 쪽이 좋아요.`};
 }
+// 업종 궁합: 업종의 오행이 채울 기운(용신)이면 잘 맞음, 사주를 돕는 쪽이면 맞는 편, 이미 넘치는 기운이면 힘이 드는 편
+const BIZE=[['음식점(한식·분식·고기)',[1,2]],['카페·디저트·베이커리',[1]],['주점·호프',[4]],['편의점·마트·소매',[2,4]],['미용실·네일·피부관리',[1]],['학원·교육',[0]],['꽃집·화원',[0]],['의류·패션·잡화',[0]],['병원·의원·약국',[3,0]],['부동산 중개',[2]],['숙박·임대',[2]],['자동차 정비·기계',[3]],['금융·보험·세무',[3]],['유통·도매·물류',[4]],['온라인 쇼핑몰',[4]],['수산물·세탁·물 관련',[4]],['광고·디자인·IT',[1]],['인테리어·건설',[2,0]],['정육·식자재',[2,3]],['헬스·필라테스·운동',[0,1]]];
+function bizFit(r,els){
+  const B=r.B||bochaek(r),A=r.A,day=sE(r.P[2][0]);
+  const cand=A.strong.startsWith('강')?[(day+1)%5,(day+2)%5,(day+3)%5]:A.strong.startsWith('약')?[(day+4)%5,day]:[0,1,2,3,4];
+  const one=e=>e===B.yong?3:e===B.most?0:cand.includes(e)?2:1;
+  const sc=Math.max(...els.map(one)),e=els.find(x=>one(x)===sc);
+  return {sc,e};
+}
+const FITN=['힘이 드는 편','보통','맞는 편','잘 맞음'];
+function renderBiz(r){
+  const B=r.B||bochaek(r),cur=LS('saju_biz_v1')||'';
+  let h=`<label class="bizsel">지금 하시는(하려는) 업종<select id="biz_k"><option value="">고르세요</option>${BIZE.map(([n])=>`<option${n===cur?' selected':''}>${n}</option>`).join('')}</select></label><div id="biz_r"></div>`;
+  const top=BIZE.map(([n,els])=>({n,...bizFit(r,els)})).filter(x=>x.sc===3).slice(0,3);
+  h+=isOpen(r)?`<div class="biztop"><b>사장님 사주에 가장 잘 맞는 업종</b><ol>${top.map(x=>`<li>${x.n}</li>`).join('')||'<li>채울 기운 업종 결: '+TIP[B.yong].biz+'</li>'}</ol></div>`
+    :`<div class="biztop"><b>사장님 사주에 가장 잘 맞는 업종 TOP 3</b><ol aria-hidden="true" style="filter:blur(5px);user-select:none"><li>●●●●·●●●</li><li>●●●●●</li><li>●●●·●●●●</li></ol><a href="#" id="biz_buy" style="font-weight:700;color:#c8322a">상세 리포트에서 보기 →</a></div>`;
+  $('biz').innerHTML=h;
+  const show=()=>{const n=$('biz_k').value;LSset('saju_biz_v1',n||null);if(!n){$('biz_r').innerHTML='';return}
+    const els=BIZE.find(x=>x[0]===n)[1],f=bizFit(r,els);
+    const why=f.sc===3?`사장님께 부족한 ${EL[f.e]}(${ELH[f.e]}) 기운을 채워 주는 업종이에요. 일할수록 사주의 균형이 맞아 가는 구조예요.`:f.sc===2?`사장님 사주의 균형을 돕는 ${EL[f.e]}(${ELH[f.e]}) 쪽 업종이라 무리 없이 맞아요.`:f.sc===1?`사주와 크게 부딪히지도, 크게 돕지도 않는 ${EL[f.e]}(${ELH[f.e]}) 업종이에요. 운영 방식이 성패를 가릅니다.`:`이미 넘치는 ${EL[f.e]}(${ELH[f.e]}) 기운을 더하는 업종이라 경쟁과 소모가 커지기 쉬워요. 하던 업종이라면 비책의 채울 기운으로 균형을 맞추세요.`;
+    $('biz_r').innerHTML=`<div class="bizres"><div class="gr g${f.sc}">${FITN[f.sc].replace(' ','<br>')}</div><p><b>${n}</b> · ${EL[f.e]}(${ELH[f.e]}) 업종<br>${why}</p></div>`};
+  $('biz_k').addEventListener('change',show);show();
+  const bb=$('biz_buy');if(bb)bb.addEventListener('click',e=>{e.preventDefault();goTo('go-paid')});
+}
+// 홍보 방식: 십신 묶음 중 가장 큰 힘으로 유형을 정하고, 식상(알리는 힘)이 0이면 '맡기는 게 나은 형'
+const ADT=[
+ ['사람 모으는 형','사장님 얼굴과 사람 냄새가 곧 홍보예요. 단골이 단골을 데려오는 구조가 맞아요.',['지역 모임·동네 커뮤니티','사장님이 나오는 짧은 영상','친구 초대·단골 소개 이벤트'],'가격 경쟁'],
+ ['직접 알리는 형','만들고 보여주는 힘이 강해서, 직접 올리는 콘텐츠가 잘 먹혀요.',['인스타 릴스·쇼츠','신메뉴·신상품 소식','스토리·라이브'],'기분 따라 올렸다 끊기기'],
+ ['이벤트·판매형','손님이 지갑을 여는 순간을 잘 만드는 사주예요. 혜택이 분명할수록 반응이 커요.',['할인·쿠폰·기간 한정','배달앱·스마트스토어 기획전','체험단·시식 행사'],'남는 것 없는 할인'],
+ ['신뢰·정보형','믿을 만한 가게로 보이는 것이 가장 큰 홍보예요. 정보가 정확하고 답이 빠른 가게가 이겨요.',['네이버 플레이스 정보 정비','리뷰 답글 꼬박꼬박','인증·수상·위생 정보 표시'],'과장 문구'],
+ ['단골·소개형','한 번 온 손님을 오래 붙잡는 힘이 커요. 새 손님보다 단골 관리에서 매출이 나와요.',['블로그 정보 글','카카오 채널·단골 문자','소개 할인'],'채널을 너무 많이 벌리기']];
+function renderAd(r){
+  const g=r.A.g,hi=g.indexOf(Math.max(...g)),none=g[1]===0;
+  const T=ADT[hi],mo=monthly(r).filter(x=>x.ss==='상관'||x.ss==='식신').map(x=>x.m+'월');
+  let h=`<p class="adtype">${none?'맡기는 게 나은 형':T[0]}</p><p style="margin:0">${none?'알리는 힘(식상)이 사주에 비어 있어요. 직접 홍보를 꾸준히 이어가기 어려운 구조라, 정해진 일정으로 대신 올려 주는 방식이 맞아요. 사장님은 사진과 한 줄 메모만 보내고 확인만 하세요.':T[1]}</p>`;
+  h+=`<div class="adch">${T[2].map(x=>`<span>${x}</span>`).join('')}</div><p style="margin:0;font-size:14px">피할 것: ${T[3]}${mo.length?` · 2027년 홍보가 잘 먹히는 달: <b>${mo.join('·')}</b>`:''}</p>`;
+  h+=`<a class="adcta" href="https://daon.io.kr/#mk">이 방식 그대로 홍보 맡기기 →<small>다온파트너스 가게 홍보 대행 · 한 달 무료 체험</small></a><p class="note" style="margin:6px 0 0">다온파트너스가 직접 운영하는 홍보 서비스 안내입니다. 홍보 효과는 업종·상권에 따라 달라요.</p>`;
+  $('ad').innerHTML=h;
+}
 function renderTip(r){
   const B=bochaek(r),T=TIP[B.yong];r.B=B;
   let h=`<div class="tiphead"><b style="background:var(${ELC[B.yong]})">${ELH[B.yong]}</b><div><strong>채울 기운: ${EL[B.yong]}(${ELH[B.yong]})</strong><small>넘치는 기운: ${EL[B.most]}(${ELH[B.most]}) ${B.cnt[B.most]}개 · 덜어 쓰기</small></div></div>`;
@@ -9449,6 +9535,7 @@ function sajuText(r,v){
   L.push('대운: '+r.yun.map(d=>`${d.age}세(${d.y}년~) ${STH[d.gz[0]]}${BRH[d.gz[1]]}(천간 ${sipsin(r.P[2][0],d.gz[0])}, 지지 ${sipsin(r.P[2][0],BRM[d.gz[1]])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
   const me=r.P[2][1],rels27=[];[['년지',r.P[0][1]],['월지',r.P[1][1]],['일지',me]].forEach(([n,b])=>{if(chung(7,b))rels27.push(`未와 ${n} ${BRH[b]} 충`);if(isHap(7,b))rels27.push(`未와 ${n} ${BRH[b]} 합`)});
   L.push(`2027년 세운 丁未: 천간 丁=${sipsin(r.P[2][0],3)}, 지지 未=${sipsin(r.P[2][0],BRM[7])}${rels27.length?', '+rels27.join(', '):''}`);
+  L.push('2027~2031년 해별(세운, 점수 0~3): '+fiveYears(r).map(x=>`${x.y}년 ${STH[x.ys]}${BRH[x.yb]} ${x.s1}·${x.s2} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
   L.push('2027년 월별(절기 기준, 점수 0~3): '+monthly(r).map(x=>`${x.m}월 ${STH[x.ms]}${BRH[x.mb]} ${x.ss} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
   return L.join('\n');
 }
@@ -9522,8 +9609,8 @@ async function runAI(r,v,mode,q,out,btn,text){
 
 function buildNav(){
   const preview=lastR&&isOpen(lastR);
-  const L=[['top','처음으로'],['go-sum','요약'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027'],['go-tip','비책']];
-  if(preview)L.push(['go-ai','리포트'],['go-month','월별'],['go-match','궁합']);
+  const L=[['top','처음으로'],['go-sum','요약'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027'],['go-biz','업종'],['go-ad','홍보'],['go-tip','비책']];
+  if(preview)L.push(['go-ai','리포트'],['go-month','월별'],['go-5y','5년'],['go-days','좋은 날'],['go-match','궁합']);
   if(preview&&isPremium(lastR))L.push(['go-cal','장사달력'],['go-mrep','월간'],['go-perk','혜택']);else L.push(['go-paid','상세 리포트']);
   $('qin').innerHTML=L.map(([id,t])=>`<a href="#${id==='top'?'':id}" data-go="${id}"${id==='top'?' class="home"':''}>${t}</a>`).join('');
   $('qnav').hidden=false;
@@ -9559,7 +9646,7 @@ $('f').addEventListener('submit',e=>{
   if(bad){$('err').textContent=bad;return}
   try{
     if(v.cal==='solar'){const t=new Date(Date.UTC(v.y,v.m-1,v.d));if(t.getUTCMonth()!==v.m-1)throw new Error('그 달에는 그 날짜가 없어요.')}
-    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderTip(r);renderSummary(r);renderHooks(r);renderPaid(r);buildNav();
+    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderTip(r);renderBiz(r);renderAd(r);renderSummary(r);renderHooks(r);renderPaid(r);buildNav();
   }catch(x){$('err').textContent=x&&x.message&&/[가-힣]/.test(x.message)?x.message:'날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지, 윤달인지 확인해주세요.'}
 });
 
@@ -9589,7 +9676,7 @@ async function confirmPay(pid,v,product,base){
     const j=await res.json().catch(()=>({}));
     if(!j.ok){say((j.message||'결제를 확인하지 못했어요.')+' 결제번호: '+pid);return}
     ORDER={token:j.token,v,left:j.left,test:j.test,pid:product==='upgrade'&&ORDER?ORDER.pid:pid,product:j.product||(product==='upgrade'?'premium':product),amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);LSset('saju_pending_v1',null);
-    if(lastR&&sameV(lastR.v,v)){renderTip(lastR);renderSummary(lastR);renderHooks(lastR);renderPaid(lastR);buildNav()}else showFor(v);
+    if(lastR&&sameV(lastR.v,v)){renderTip(lastR);renderBiz(lastR);renderAd(lastR);renderSummary(lastR);renderHooks(lastR);renderPaid(lastR);buildNav()}else showFor(v);
     setTimeout(()=>goTo(product==='basic'?'go-paid':'go-cal'),200);
   }catch(_){say('인터넷 연결을 확인하고 다시 시도해 주세요. 결제번호: '+pid)}
 }
