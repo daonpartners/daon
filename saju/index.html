@@ -196,6 +196,8 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .y5 .yr b{font-size:16px}.y5 .ybar{height:10px;border-radius:6px;background:light-dark(#efe7d8,#2a2416);overflow:hidden;margin:4px 0}.y5 .ybar i{display:block;height:100%;background:linear-gradient(90deg,#d4a94f,#c8322a)}
 .y5 p{margin:2px 0 0;font-size:13.5px;line-height:1.5}.y5 .dy{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#2a1d12;color:#f3d68e;font-size:11.5px}
 .hkone{margin:8px 0 0;text-align:center;font-size:12.5px;color:#6b5332}.hkone b{color:#c8322a}
+.hinc{margin:12px 0 0;max-width:560px;font-size:14px;line-height:1.65;color:#e9dcc2}.hinc b{display:block;color:#f3d68e;font-size:14.5px}.hinc small{color:#cbb88f;font-size:12.5px}
+.payterm{margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.6;text-align:left}.payterm li+li{margin-top:4px}.payterm b{color:var(--ink)}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
 .plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
 .plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
@@ -300,6 +302,7 @@ footer a{color:inherit}
       <p class="hlead">사주 여덟 글자로 내 사업의 <b style="color:#e2c27e;font-weight:600">성향 · 방향 · 목표 · 결과</b>를 짚어드립니다. 밀어붙일 달 · 쉬어갈 달 · 문 열기 좋은 날까지, 새해는 감이 아니라 때를 알고 시작하세요.</p>
       <a class="hcta" href="#start" id="hcta">내 2027 사업운 무료로 보기 <i>→</i></a>
       <a class="npromo" id="npromo" href="#go-paid" hidden></a>
+      <p class="hinc" id="hinc"></p>
       <ul class="chips"><li>가입 없이 바로</li><li>절기·만세력 기준 계산</li><li>근거 글자까지 표시</li></ul>
     </div>
     <figure class="nyart"><div class="nyframe"><img src="ny2027.webp" width="1000" height="750" alt="정미년 붉은 양이 복주머니를 물고 한옥 가게 앞에 서 있는 새해 그림" fetchpriority="high"></div><figcaption>二〇二七 丁未年 · 붉은 양의 해</figcaption></figure>
@@ -420,7 +423,7 @@ footer a{color:inherit}
             <button class="btn gold" type="button" id="buyp">총괄 사업운·신년사주 열기 · 19,900원</button>
           </div>
         </div>
-        <p class="note" id="buyinc" style="margin:0">결제 후 바로 열려요. 풀이를 받은 뒤에는 단순 변심 환불이 안 돼요. <a href="refund.html">환불정책</a></p>
+        <ul class="payterm" id="buyinc"><li><b>1회 결제</b> · 자동결제·정기결제 없음 · 부가세 포함</li><li><b>바로 열람</b> · 결제하면 이 화면에서 즉시 열려요. 가입·앱 설치 없음</li><li><b>환불</b> · 풀이를 열기 전이면 전액 환불, 풀이가 안 만들어지면 다시 받거나 전액 환불. 풀이를 받은 뒤 단순 변심은 환불되지 않아요. <a href="refund.html">환불정책</a></li></ul>
         <p class="toast" id="toast"></p>
         <button class="btn ghost" type="button" id="again">다른 생일로 다시 보기</button>
       </div>
@@ -9625,7 +9628,8 @@ function goTo(id){
 $('totop').addEventListener('click',()=>goTo('top'));
 {const Q=['사주에 적힌 2027 성공비법','2027년, 돈이 들어오는 달은?','밀어붙일 달 · 쉬어갈 달','문 열기 좋은 날까지 골라드려요','나와 잘 맞는 동업자·직원은?','내 사업이 다시 오르는 때'],el=$('hq');let qi=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{el.classList.add('out');setTimeout(()=>{qi=(qi+1)%Q.length;el.textContent=Q[qi];el.classList.remove('out')},450)},2800)}
-{const np=$('npromo');if(promoOn()){np.innerHTML=`<span>신년맞이 할인가 <b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b></span> <span>· 1월 31일까지 <i class="dday" style="font-style:normal">${promoDday()}</i></span>`;np.hidden=false;np.addEventListener('click',e=>{e.preventDefault();$('hcta').click()})}}
+{$('hinc').innerHTML=`<b>${WON()} 한 번 결제로 받는 것</b> 맞춤 사업운 리포트 · 2027 월별 흐름 12개월 · 개업·계약 좋은 날 · 사주에 맞는 업종 · 비책 · 고민 질문 3회 · 동업자·직원 궁합 1회<br><small>1회 결제 · 자동결제 없음 · 부가세 포함</small>`;
+const np=$('npromo');if(promoOn()){np.innerHTML=`<span>신년맞이 할인가 <b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b></span> <span>· 1월 31일까지 <i class="dday" style="font-style:normal">${promoDday()}</i></span>`;np.hidden=false;np.addEventListener('click',e=>{e.preventDefault();$('hcta').click()})}}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const sp=$('sparks');for(let i=0;i<22;i++){const e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.setProperty('--d',(5+Math.random()*6).toFixed(1)+'s');e.style.setProperty('--w',(Math.random()*6).toFixed(1)+'s');e.style.setProperty('--x',((Math.random()-.5)*80).toFixed(0)+'px');const z=2+Math.random()*3;e.style.width=e.style.height=z.toFixed(1)+'px';sp.appendChild(e)}}
 $('hcta').addEventListener('click',e=>{e.preventDefault();$('start').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},500)});
 let tick=false;
