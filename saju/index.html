@@ -198,6 +198,7 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .hkone{margin:8px 0 0;text-align:center;font-size:12.5px;color:#6b5332}.hkone b{color:#c8322a}
 .hinc{margin:12px 0 0;max-width:560px;font-size:14px;line-height:1.65;color:#e9dcc2}.hinc b{display:block;color:#f3d68e;font-size:14.5px}.hinc small{color:#cbb88f;font-size:12.5px}
 .payterm{margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.6;text-align:left}.payterm li+li{margin-top:4px}.payterm b{color:var(--ink)}
+.adminlink{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 12px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
 .plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
 .plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
@@ -8989,13 +8990,13 @@ footer a{color:inherit}
 </script>
 <script>
 {
-// 신년맞이 할인: 마감 전 7,900원, 마감(한국시간 2027-01-31 23:59:59) 지나면 자동으로 정가 9,900원. 서버(saju-pay)도 같은 날짜로 금액 확인
-const PROMO_END=Date.parse('2027-01-31T23:59:59+09:00'),LIST_PRICE=9900,PROMO_PRICE=7900;
+// 신년맞이 할인: 마감 전 7,900원, 마감(한국시간 2026-12-31 23:59:59) 지나면 자동으로 정가 9,900원. 서버(saju-pay)도 같은 날짜로 금액 확인
+const PROMO_END=Date.parse('2026-12-31T23:59:59+09:00'),LIST_PRICE=9900,PROMO_PRICE=7900;
 const promoOn=()=>Date.now()<=PROMO_END;
 const curPrice=()=>promoOn()?PROMO_PRICE:LIST_PRICE;
 const WON=()=>curPrice().toLocaleString('ko-KR')+'원';
 function promoDday(){const k=d=>Math.floor((d+9*3600e3)/864e5);const n=k(PROMO_END)-k(Date.now());return n<=0?'오늘 마감':'D-'+n}
-const promoLine=()=>promoOn()?`<b>신년맞이 할인가 ${PROMO_PRICE.toLocaleString('ko-KR')}원</b> <span class="dday">${promoDday()}</span><br>2027년 1월 31일(일)까지 · 이후 정가 ${LIST_PRICE.toLocaleString('ko-KR')}원`:'';
+const promoLine=()=>promoOn()?`<b>신년맞이 할인가 ${PROMO_PRICE.toLocaleString('ko-KR')}원</b> <span class="dday">${promoDday()}</span><br>2026년 12월 31일(목)까지 · 이후 정가 ${LIST_PRICE.toLocaleString('ko-KR')}원`:'';
 const ST='갑을병정무기경신임계',BR='자축인묘진사오미신유술해';
 const STH='甲乙丙丁戊己庚辛壬癸',BRH='子丑寅卯辰巳午未申酉戌亥';
 const EL=['목','화','토','금','수'],ELH=['木','火','土','金','水'],ELC=['--wood','--fire','--earth','--metal','--water'];
@@ -9506,12 +9507,12 @@ function renderHooks(r){
   const gap=zero.includes(2)?'돈을 담는 그릇(재성)이 비어 있어요. 번 돈이 어디로 새는지부터 막아야 하는 사주예요.':zero.includes(1)?'만들고 알리는 힘(식상)이 비어 있어요. 실력이 있어도 손님에게 안 보이는 구조예요.':zero.includes(3)?'규율·책임(관성)이 비어 있어요. 사람과 돈이 기준 없이 흘러가기 쉬운 사주예요.':zero.includes(4)?'배움·도움(인성)이 비어 있어요. 기댈 곳 없이 혼자 버티다 지치기 쉬운 사주예요.':zero.includes(0)?'나와 같은 힘(비겁)이 비어 있어요. 경쟁이 붙으면 쉽게 밀리기 쉬운 사주예요.':`${GRPN[hi]}이 가장 강해요. 이 강점이 곧 함정이 되는 지점이 있어요.`;
   hm.innerHTML=`<p class="hk">사장님 사주의 <b>숨은 약점</b> 하나</p><p>${gap}</p>
     <ul class="blur" aria-hidden="true"><li>강점을 돈으로 바꾸는 방법 ●●●●●●●●●●●●</li><li>돈이 새는 패턴과 막는 법 ●●●●●●●●●●</li><li>사람을 쓸 때 꼭 지킬 것 ●●●●●●●●●●●</li></ul>
-    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · ${WON()} →</a><p class="hkone">한 번 결제로 잠긴 내용이 <b>전부</b> 열려요 · 성향 리포트 · 2027 달력 · 비책 · 맞는 업종</p>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
+    <p class="hk2">여덟 글자로 짚은 <b>성향 리포트 전체</b>는 상세 리포트에 있어요.</p><a href="#" class="hbtn">내 성향 리포트 열기 · ${WON()} →</a><p class="hkone">한 번 결제로 잠긴 내용이 <b>전부</b> 열려요 · 성향 리포트 · 2027 달력 · 비책 · 맞는 업종</p>${promoOn()?`<p class="hkp">신년맞이 할인 · 12월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
   const mo=monthly(r),good=mo.filter(x=>x.sc===3).length,bad=mo.filter(x=>x.sc===0).length;
   hy.innerHTML=`<p class="hk">2027년, 사장님께는 <b>돈이 붙는 달 ${good}번</b>${bad?`, <b>돈이 새는 달 ${bad}번</b>`:''}이 있어요.</p>
     <div class="mchips" aria-hidden="true">${[...mo].sort((a,b)=>b.sc-a.sc).map(x=>`<span class="${x.sc===3?'g':x.sc===0?'b':''}">●월</span>`).join('')}</div>
     <p class="hk3">개업·계약 최고의 날 <b>1위</b> <span class="blurtxt" id="hook_day">2027년 ●월 ●●일 (●)</span></p>
-    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · ${WON()} →</a><p class="hkone">한 번 결제로 잠긴 내용이 <b>전부</b> 열려요 · 성향 리포트 · 2027 달력 · 비책 · 맞는 업종</p>${promoOn()?`<p class="hkp">신년맞이 할인 · 1월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
+    <p class="hk2">열두 달 점수, 밀 달·아낄 달, <b>개업일 TOP 5</b>까지 바로 열려요. 문 열 날짜, 감으로 정하지 마세요.</p><a href="#" class="hbtn">내 2027년 달력 열기 · ${WON()} →</a><p class="hkone">한 번 결제로 잠긴 내용이 <b>전부</b> 열려요 · 성향 리포트 · 2027 달력 · 비책 · 맞는 업종</p>${promoOn()?`<p class="hkp">신년맞이 할인 · 12월 31일까지 <span class="dday">${promoDday()}</span> · 이후 정가 9,900원</p>`:''}`;
   hm.hidden=hy.hidden=false;
   [hm,hy].forEach(h=>h.querySelector('.hbtn').addEventListener('click',e=>{e.preventDefault();goTo('go-paid');setTimeout(()=>{const b=$('buy');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')},500)}));
   setTimeout(()=>{try{const B=bestYear(r)[0];if(B&&$('hook_day'))$('hook_day').textContent=`2027년 ${B.t.getMonth()+1}월 ●●일 (${WD[B.t.getDay()]})`}catch(_){}},60);
@@ -9620,7 +9621,7 @@ function buildNav(){
   $('qnav').hidden=false;
   $('qin').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goTo(a.dataset.go)}));
 }
-function goTo(id){
+function goTo(id){if(id==='go-paid')hit('paywall');
   const sm=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   if(id==='top'){$('start').scrollIntoView({behavior:sm,block:'start'});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},400);return}
   const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:sm,block:'start'});
@@ -9629,7 +9630,7 @@ $('totop').addEventListener('click',()=>goTo('top'));
 {const Q=['사주에 적힌 2027 성공비법','2027년, 돈이 들어오는 달은?','밀어붙일 달 · 쉬어갈 달','문 열기 좋은 날까지 골라드려요','나와 잘 맞는 동업자·직원은?','내 사업이 다시 오르는 때'],el=$('hq');let qi=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{el.classList.add('out');setTimeout(()=>{qi=(qi+1)%Q.length;el.textContent=Q[qi];el.classList.remove('out')},450)},2800)}
 {$('hinc').innerHTML=`<b>${WON()} 한 번 결제로 받는 것</b> 맞춤 사업운 리포트 · 2027 월별 흐름 12개월 · 개업·계약 좋은 날 · 사주에 맞는 업종 · 비책 · 고민 질문 3회 · 동업자·직원 궁합 1회<br><small>1회 결제 · 자동결제 없음 · 부가세 포함</small>`;
-const np=$('npromo');if(promoOn()){np.innerHTML=`<span>신년맞이 할인가 <b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b></span> <span>· 1월 31일까지 <i class="dday" style="font-style:normal">${promoDday()}</i></span>`;np.hidden=false;np.addEventListener('click',e=>{e.preventDefault();$('hcta').click()})}}
+const np=$('npromo');if(promoOn()){np.innerHTML=`<span>신년맞이 할인가 <b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b></span> <span>· 12월 31일까지 <i class="dday" style="font-style:normal">${promoDday()}</i></span>`;np.hidden=false;np.addEventListener('click',e=>{e.preventDefault();$('hcta').click()})}}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const sp=$('sparks');for(let i=0;i<22;i++){const e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.setProperty('--d',(5+Math.random()*6).toFixed(1)+'s');e.style.setProperty('--w',(Math.random()*6).toFixed(1)+'s');e.style.setProperty('--x',((Math.random()-.5)*80).toFixed(0)+'px');const z=2+Math.random()*3;e.style.width=e.style.height=z.toFixed(1)+'px';sp.appendChild(e)}}
 $('hcta').addEventListener('click',e=>{e.preventDefault();$('start').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(()=>{try{$('y').focus({preventScroll:true})}catch(_){}},500)});
 let tick=false;
@@ -9644,7 +9645,7 @@ const cs=$('cs'),cl=$('cl');
 [cs,cl].forEach(e=>e.addEventListener('change',()=>{$('leapw').hidden=!cl.checked}));
 $('notime').addEventListener('change',e=>{$('hh').disabled=$('mm').disabled=e.target.checked});
 $('f').addEventListener('submit',e=>{
-  e.preventDefault();$('resume').style.display='none';LSset('saju_name_v1',$('nm').value.trim().slice(0,10)||null);
+  e.preventDefault();$('resume').style.display='none';LSset('saju_name_v1',$('nm').value.trim().slice(0,10)||null);hit('calc');
   const n=id=>parseInt($(id).value,10);
   const v={cal:cl.checked?'lunar':'solar',y:n('y'),m:n('m'),d:n('d'),hh:n('hh'),mi:isNaN(n('mm'))?0:n('mm'),g:+$('g').value,leap:$('leap').checked,notime:$('notime').checked};
   const bad=(!(v.y>=1920&&v.y<=2025))?'태어난 해를 1920~2025 사이 네 자리로 넣어주세요.':(!(v.m>=1&&v.m<=12))?'월을 1~12로 넣어주세요.':(!(v.d>=1&&v.d<=31))?'일을 1~31로 넣어주세요.':(!v.notime&&!(v.hh>=0&&v.hh<=23))?'시를 0~23으로 넣거나 "시간을 몰라요"를 눌러주세요.':(!(v.mi>=0&&v.mi<=59))?'분을 0~59로 넣어주세요.':'';
@@ -9667,6 +9668,9 @@ LSset('saju_admin_v1',null); // 예전 방식(계속 유지)으로 남은 기록
 const SS=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},SSset=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(_){}};
 {const m=location.hash.match(/^#admin=([0-9a-f-]{36}|off)$/);if(m){SSset('saju_admin_v1',m[1]==='off'?null:m[1]);history.replaceState(null,'',location.pathname+location.search)}}
 const ADMIN=SS('saju_admin_v1');
+const STAT_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-stat';
+function hit(ev){if(ADMIN||location.hash==='#preview'||!/^https:/.test(location.protocol+'//'))return;try{fetch(STAT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'hit',ev}),keepalive:true}).catch(()=>{})}catch(_){}}
+hit('view');
 const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
 function isOpen(r){return !!ADMIN||location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
 function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. 상세 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}남은 이용 횟수: 사업운 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
@@ -9689,7 +9693,7 @@ async function confirmPay(pid,v,product,base){
 async function startPay(product){
   if(!lastR){goTo('top');return}
   if(!window.PortOne){say('결제창을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
-  const base=product==='upgrade'&&ORDER?ORDER.token:undefined;
+  const base=product==='upgrade'&&ORDER?ORDER.token:undefined;hit(product==='premium'?'buy_premium':product==='upgrade'?'buy_up':'buy_basic');
   const amount=product==='premium'?PREMIUM_PRICE:product==='upgrade'?PREMIUM_PRICE-(ORDER&&(ORDER.amount||(ORDER.left&&ORDER.left.amount))||0):curPrice();
   if(product==='upgrade'&&(!base||!(amount>0&&amount<PREMIUM_PRICE))){say('이용권 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.');return}
   const name=product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 총괄 사업운·신년사주':'사장님사주 총괄 사업운·신년사주 업그레이드';
@@ -9721,6 +9725,7 @@ $('buyp').addEventListener('click',()=>startPay('premium'));
 })();
 $('again').addEventListener('click',()=>goTo('top'));
 $('nm').value=NAME(); // 저장된 호칭 미리 채움
+if(ADMIN){const a=document.createElement('a');a.href='admin.html#admin='+ADMIN;a.textContent='관리자 통계';a.className='adminlink';document.body.appendChild(a)}
 if(ORDER&&!ORDER.amount)refreshLeft().then(()=>{if(lastR){renderPaid(lastR);buildNav()}}); // 예전 결제 기록에 결제액이 없으면 서버에서 받아 둠(업그레이드 차액 계산용)
 }
 </script>

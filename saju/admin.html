@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>관리자 통계 · 사장님사주</title>
+<style>
+:root{--ink:#2a2420;--mute:#7a7068;--line:#e3dccd;--card:#fff;--red:#c8322a;--gold:#b8862e}
+body{margin:0;background:#f7f3ea;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 10px}
+.meta{color:var(--mute);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.c span{display:block;color:var(--mute);font-size:13px}.c b{font-size:22px}.c small{display:block;color:var(--mute);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 12px}
+.seg button{border:0;background:#fff;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.seg button.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{background:#efe8da;font-weight:700;position:sticky;top:0}
+.tw{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;padding:0 6px;border-radius:6px;font-size:12px;background:#efe8da}.tag.t{background:#ddd;color:#555}.tag.p{background:#fbe9c8;color:#8a5a12}
+.err{background:#fde8e6;border:1px solid #f3b9b3;color:#8a1f17;padding:14px;border-radius:10px}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+a{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>사장님사주 관리자 통계</h1>
+  <p class="meta" id="meta">불러오는 중…</p>
+  <div id="app"></div>
+  <p class="note">· 방문·무료 풀이·결제 클릭은 날짜별 횟수만 셉니다(이름·생일·IP 저장 안 함). 관리자 링크로 연 화면과 미리보기는 세지 않아요.<br>· 매출은 시험 결제를 뺀 금액입니다. 이름·연락처 같은 구매자 정보는 결제대행사(포트원) 콘솔에서 확인하세요.<br>· 풀이 사용량은 최근 7일만 보여요(접속 기록은 개인정보처리방침에 따라 7일 뒤 삭제).</p>
+  <p class="note"><a href="./" id="back">← 사장님사주로</a></p>
+</div>
+<script>
+{
+const URL_='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-stat';
+const SS=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},SSset=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
+const m=location.hash.match(/^#admin=([0-9a-f-]{36})$/);if(m){SSset('saju_admin_v1',m[1]);history.replaceState(null,'',location.pathname)}
+const TOKEN=SS('saju_admin_v1');
+const $=id=>document.getElementById(id);
+const won=n=>(n||0).toLocaleString('ko-KR')+'원';
+const kst=iso=>new Date(new Date(iso).getTime()+9*3600e3).toISOString();
+const dayOf=iso=>kst(iso).slice(0,10);
+const today=kst(new Date().toISOString()).slice(0,10);
+const back=d=>{const t=new Date(today+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10)};
+const PN={basic:'기본',premium:'총괄 사업운·신년사주',upgrade:'업그레이드(차액)'};
+const AN={report:'사업운 리포트',ask:'고민 질문',match:'궁합',month:'월간 리포트'};
+const START={basic:{ask:3,match:1},premium:{ask:5,match:2}};
+let D=null,range=7;
+
+async function load(){
+  if(!TOKEN){$('meta').textContent='';$('app').innerHTML='<p class="err">관리자 링크로 열어 주세요. (사장님사주 관리자 화면 왼쪽 아래 "관리자 통계" 버튼)</p>';return}
+  $('back').href='./#admin='+TOKEN;
+  try{
+    const r=await fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'admin',token:TOKEN})});
+    const j=await r.json();if(!j.ok){$('app').innerHTML=`<p class="err">${(j.message||'불러오지 못했어요.').replace(/[<>&]/g,'')}</p>`;$('meta').textContent='';return}
+    D=j;render();
+  }catch(_){$('app').innerHTML='<p class="err">인터넷 연결을 확인해 주세요.</p>'}
+}
+function sumEv(ev,from){return D.events.filter(x=>x.ev===ev&&x.day>=from).reduce((a,x)=>a+x.n,0)}
+function render(){
+  const from=back(range-1),real=D.orders.filter(o=>!o.test&&o.status==='PAID'),inR=o=>dayOf(o.paid_at)>=from;
+  const ord=real.filter(inR),rev=ord.reduce((a,o)=>a+(o.amount||0),0),buyers=ord.filter(o=>o.product!=='upgrade').length;
+  const v=sumEv('view',from),c=sumEv('calc',from),pw=sumEv('paywall',from),bc=sumEv('buy_basic',from)+sumEv('buy_premium',from)+sumEv('buy_up',from);
+  const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-';
+  $('meta').textContent=`기준: ${new Date(D.now).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 전체 결제 ${real.length}건(시험 결제 ${D.orders.length-real.length}건 제외)`;
+  let h=`<div class="seg">${[[1,'오늘'],[7,'7일'],[30,'30일'],[60,'60일']].map(([n,t])=>`<button data-r="${n}" class="${n===range?'on':''}">${t}</button>`).join('')}</div>
+  <div class="cards">
+    <div class="c"><span>방문</span><b>${v}</b></div>
+    <div class="c"><span>무료 풀이</span><b>${c}</b><small>방문의 ${pct(c,v)}</small></div>
+    <div class="c"><span>결제 칸으로 이동</span><b>${pw}</b><small>무료 풀이의 ${pct(pw,c)}</small></div>
+    <div class="c"><span>결제창 열기</span><b>${bc}</b></div>
+    <div class="c"><span>결제 완료</span><b>${buyers}</b><small>무료 풀이의 ${pct(buyers,c)}${ord.length-buyers?` · 업그레이드 ${ord.length-buyers}`:''}</small></div>
+    <div class="c"><span>매출</span><b>${won(rev)}</b><small>기본 ${ord.filter(o=>o.product==='basic').length} · 총괄 ${ord.filter(o=>o.product==='premium').length}</small></div>
+  </div>`;
+  // 날짜별
+  const days=[];for(let i=0;i<Math.max(range,7);i++)days.push(back(i));
+  h+=`<h2>날짜별</h2><div class="tw"><table><thead><tr><th>날짜</th><th>방문</th><th>무료 풀이</th><th>결제 칸 이동</th><th>결제창</th><th>결제</th><th>매출</th></tr></thead><tbody>${days.map(d=>{const o=real.filter(x=>dayOf(x.paid_at)===d),e=k=>D.events.filter(x=>x.ev===k&&x.day===d).reduce((a,x)=>a+x.n,0);return `<tr><td>${d}</td><td>${e('view')}</td><td>${e('calc')}</td><td>${e('paywall')}</td><td>${e('buy_basic')+e('buy_premium')+e('buy_up')}</td><td>${o.length}</td><td>${won(o.reduce((a,x)=>a+x.amount,0))}</td></tr>`}).join('')}</tbody></table></div>`;
+  // 결제 목록
+  h+=`<h2>결제 목록 (최근 300건)</h2><div class="tw"><table><thead><tr><th>결제 시각</th><th>상품</th><th>금액</th><th>사업운 리포트</th><th>질문 사용</th><th>궁합 사용</th><th>월간 리포트</th><th>결제번호</th></tr></thead><tbody>${D.orders.map(o=>{const s=START[o.product];return `<tr><td>${kst(o.paid_at).slice(0,16).replace('T',' ')} ${o.test?'<span class="tag t">시험</span>':''}</td><td>${o.product==='premium'?'<span class="tag p">':'<span class="tag">'}${PN[o.product]||o.product}</span></td><td>${won(o.amount)}</td><td>${o.product==='upgrade'?'-':o.report_left===0?'받음':'아직'}</td><td>${s?`${s.ask-o.ask_left<0?0:s.ask-o.ask_left}/${s.ask}`:'-'}</td><td>${s?`${s.match-o.match_left<0?0:s.match-o.match_left}/${s.match}`:'-'}</td><td>${o.product==='premium'?(o.month_done||[]).length+'회':'-'}</td><td style="font-size:12px;color:#7a7068">${o.payment_id}</td></tr>`}).join('')||'<tr><td colspan="8" style="text-align:center">아직 결제가 없어요</td></tr>'}</tbody></table></div>`;
+  // 풀이 사용량
+  const ad=Object.keys(D.ai).sort().reverse();
+  h+=`<h2>풀이 사용량 (최근 7일)</h2><div class="tw"><table><thead><tr><th>날짜</th>${Object.values(AN).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${ad.map(d=>`<tr><td>${d}</td>${Object.keys(AN).map(k=>`<td>${D.ai[d][k]||0}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5" style="text-align:center">기록 없음</td></tr>'}</tbody></table></div>`;
+  $('app').innerHTML=h;
+  $('app').querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{range=+b.dataset.r;render()}));
+}
+load();
+}
+</script>
+</body>
+</html>
