@@ -180,6 +180,10 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .mchips span.g{background:linear-gradient(180deg,#f0d28a,#c8a45a);border-color:#b8862e;color:#3a2a12}.mchips span.b{background:light-dark(#e9e4dc,#3a3530);color:var(--mute)}
 .promo{margin:0 0 10px;text-align:center;font-size:15px;line-height:1.6;color:#5a4320}.promo b{color:#8a5a12;font-size:17px}
 .dday{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:800;font-size:13px;vertical-align:1px}
+.nmw{display:block;margin:0 0 12px}.nmw small{color:var(--mute);font-weight:400}
+.ev{font-style:normal;display:inline-block;margin:0 2px;padding:0 7px;border-radius:999px;border:1px solid #d9bf86;background:light-dark(#fbf3e2,#2a2416);color:light-dark(#8a5a12,#e8c070);font-size:.78em;font-weight:700;line-height:1.7;white-space:nowrap;vertical-align:1px}
+.next{margin-top:14px;padding:12px;border:1px dashed #c8a45a;border-radius:12px}.next>span{display:block;font-size:13px;font-weight:700;color:#8a5a12;margin-bottom:8px}
+.next button{display:block;width:100%;text-align:left;margin:6px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14.5px inherit;cursor:pointer;line-height:1.45}.next button::after{content:" →";color:#c8322a}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
 .plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
 .plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
@@ -306,6 +310,7 @@ footer a{color:inherit}
 
   <p class="toast" id="resume" style="margin-bottom:14px"></p>
   <form id="f" novalidate>
+    <label class="nmw">어떻게 불러드릴까요? <small>(선택)</small><input id="nm" maxlength="10" placeholder="예: 김 사장, 화진" autocomplete="off"></label>
     <div class="seg" role="radiogroup" aria-label="달력">
       <input type="radio" name="cal" id="cs" value="solar" checked><label for="cs">양력</label>
       <input type="radio" name="cal" id="cl" value="lunar"><label for="cl">음력</label>
@@ -328,7 +333,7 @@ footer a{color:inherit}
 
   <div id="out" aria-live="polite">
     <section id="go-sum" style="margin-top:28px">
-      <h2>사장님 사주 한 장 요약</h2>
+      <h2 id="sum_t">사장님 사주 한 장 요약</h2>
       <div class="sum" id="sum"></div>
       <p class="note">사업하는 사람이 가장 궁금해하는 네 가지, 성향·방향·목표·결과로 정리했어요. 같은 생일이면 언제 봐도 같은 결과가 나와요.</p>
     </section>
@@ -9422,12 +9427,14 @@ function renderHooks(r){
   setTimeout(()=>{try{const B=bestYear(r)[0];if(B&&$('hook_day'))$('hook_day').textContent=`2027년 ${B.t.getMonth()+1}월 ●●일 (${WD[B.t.getDay()]})`}catch(_){}},60);
 }
 function renderSummary(r){
-  const V=verdict(r);r.V=V;
+  const V=verdict(r);r.V=V;$('sum_t').textContent=`${NAME()?NAME()+' 사장님':'사장님'} 사주 한 장 요약`;
   $('sum').innerHTML=[['性','성향','나는 어떤 사장인가',`<b>${V.type}</b><br>${V.typeTxt}`],['向','방향','어디서 돈이 남는가',isOpen(r)?V.dir:`채울 기운 ${EL[r.B.yong]}(${ELH[r.B.yong]}) · 맞는 업종은 비책에서 공개`],['志','목표','지금 무엇을 이뤄야 하나',V.goal],['果','결과','2027년 어떻게 흘러가나',V.res]].map(([h,k,q,a])=>`<div class="srow"><b>${h}</b><div><span>${k} · ${q}</span><p>${a}</p></div></div>`).join('');
 }
+// 호칭(선택): 이 기기에만 저장. 풀이에서 "○○ 사장님"으로 부름
+const NAME=()=>String(LS('saju_name_v1')||'').replace(/[<>{}\[\]"'`\\]/g,'').trim().slice(0,10);
 function sajuText(r,v){
   const A=r.A||analyze(r,v),pn=['년주','월주','일주','시주'];
-  const L=[];
+  const L=[];if(NAME())L.push(`호칭: ${NAME()} 사장님`);
   L.push(`오늘: ${new Date().getFullYear()}년 ${new Date().getMonth()+1}월 / 성별: ${v.g?'남':'여'} / 한국 나이 ${A.age}세 / 양력 생일 ${r.solar}${v.notime?' / 태어난 시간 모름(시주 없음)':''}`);
   L.push('원국: '+r.P.map((p,i)=>p?`${pn[i]} ${STH[p[0]]}${BRH[p[1]]}`:`${pn[i]} 없음`).join(', '));
   L.push(`일간: ${STH[r.P[2][0]]}(${EL[sE(r.P[2][0])]}, ${r.P[2][0]%2?'음':'양'})`);
@@ -9447,23 +9454,31 @@ function sajuText(r,v){
 }
 const AI_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-ai';
 function esc(x){return x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// 근거 꼬리표: 풀이 글의 {월지 午 정인} → 작은 금색 표시
+const fmt=x=>esc(x).replace(/\{([^{}]{1,24})\}/g,'<i class="ev">$1</i>');
 function blocks(lines){
   let h='',list='',lk='';
   const flush=()=>{if(list){h+=`<ul class="${lk}">${list}</ul>`;list='';lk=''}};
   for(const raw of lines){
     const l=raw.trim().replace(/\*\*/g,'');if(!l)continue;
     const m=l.match(/^([-+])\s+(.*)$/);
-    if(m){const k=m[1]==='+'?'todo':'pts';if(lk&&lk!==k)flush();lk=k;list+=`<li>${esc(m[2])}</li>`;continue}
+    if(m){const k=m[1]==='+'?'todo':'pts';if(lk&&lk!==k)flush();lk=k;list+=`<li>${fmt(m[2])}</li>`;continue}
     flush();
-    if(l.startsWith('> '))h+=`<div class="key"><span>핵심</span>${esc(l.slice(2))}</div>`;
-    else if(l.startsWith('! '))h+=`<div class="warn"><span>주의</span>${esc(l.slice(2))}</div>`;
-    else if(l.startsWith('@ ')){const[a,...r]=l.slice(2).split('|');h+=`<div class="qh"><b>${esc(a.trim())}</b>${r.length?`<span>${esc(r.join('|').trim())}</span>`:''}</div>`}
-    else h+=`<p>${esc(l)}</p>`;
+    if(l.startsWith('> '))h+=`<div class="key"><span>핵심</span>${fmt(l.slice(2))}</div>`;
+    else if(l.startsWith('! '))h+=`<div class="warn"><span>주의</span>${fmt(l.slice(2))}</div>`;
+    else if(l.startsWith('@ ')){const[a,...r]=l.slice(2).split('|');h+=`<div class="qh"><b>${esc(a.trim())}</b>${r.length?`<span>${fmt(r.join('|').trim())}</span>`:''}</div>`}
+    else if(/^\?\s/.test(l))continue; // 이어서 물어볼 질문은 맨 아래 따로
+    else h+=`<p>${fmt(l)}</p>`;
   }
   flush();return h;
 }
+// 이어서 물어보기: 풀이 끝의 "? 질문" 줄 → 누르면 고민 질문으로 바로 물어봄
+function nextQ(t,done){
+  const qs=t.split('\n').map(x=>x.trim()).filter(x=>/^\?\s+\S/.test(x)).map(x=>x.replace(/^\?\s+/,'').replace(/\{[^{}]*\}/g,'').trim().slice(0,60)).filter(Boolean).slice(0,3);
+  return done&&qs.length&&$('q_go')?`<div class="next"><span>이어서 물어보기</span>${qs.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'';
+}
 function renderAI(t,done,mode){
-  if(mode==='ask')return `<div class="ans">${blocks(t.split('\n'))}</div>`;
+  if(mode==='ask')return `<div class="ans">${blocks(t.split('\n'))}</div>${nextQ(t,done)}`;
   const parts=t.split(/^## /m),pre=parts.shift();
   let h=pre.trim()?blocks(pre.split('\n')):'';
   if(parts.length>1)h+=`<nav class="toc">${parts.map((p,i)=>`<a href="#${mode}-rs${i}" data-i="${i}">${i+1}. ${esc(p.split('\n')[0].trim())}</a>`).join('')}</nav>`;
@@ -9474,13 +9489,14 @@ function renderAI(t,done,mode){
     return `<details class="rs" id="${mode}-rs${i}"${open?' open':''}><summary><em>${i+1}</em><span><b>${esc(title)}</b>${key?`<small>${esc(key)}</small>`:''}</span></summary><div class="rb">${body}</div></details>`;
   }).join('');
   if(done&&parts.length>1)h+=`<button class="btn ghost" type="button" data-all="1" style="width:100%;margin-top:10px">모든 장 펼치기</button>`;
-  return h;
+  return h+nextQ(t,done);
 }
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 const aiKey=(mode,q,text)=>'saju_ai_v1:'+hsh(mode+'|'+q+'|'+text);
 function showAI(out,t,mode){
   out.style.display='block';out.innerHTML=renderAI(t,true,mode);
   out.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=document.getElementById(a.getAttribute('href').slice(1));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}));
+  out.querySelectorAll('.next button').forEach(b=>b.addEventListener('click',()=>{const qi=$('q_in'),qg=$('q_go');if(!qi||!qg)return;qi.value=b.dataset.q;qi.scrollIntoView({behavior:'smooth',block:'center'});if(!qg.disabled)qg.click()}));
   const all=out.querySelector('[data-all]');if(all)all.addEventListener('click',()=>{const ds=out.querySelectorAll('details.rs'),op=[...ds].every(d=>d.open);ds.forEach(d=>d.open=!op);all.textContent=op?'모든 장 펼치기':'모든 장 접기'});
 }
 // 받은 AI 풀이는 이 기기에 저장해 두고, 같은 사주·같은 질문이면 다시 쓰지 않고 그대로 보여줌(볼 때마다 글이 바뀌지 않게)
@@ -9491,7 +9507,10 @@ async function runAI(r,v,mode,q,out,btn,text){
   out.style.display='block';out.innerHTML=`<p class="note cur">${mode==='match'?'두 사람 사주를 나란히 펼쳐 보는 중이에요':'사주를 펼쳐 보는 중이에요'}</p>`;
   try{
     const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,token:ADMIN||(ORDER?ORDER.token:''),saju:{text:T}})});
-    if(!res.ok||!res.body){let m='풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
+    if(!res.ok||!res.body){let m='풀이를 불러오지 못했어요.',c='';try{const j=await res.json();m=j.message||m;c=j.code||''}catch(_){}
+      const up=c==='used'&&mode!=='month'&&ORDER&&ORDER.product==='basic'&&sameV(ORDER.v,r.v);
+      out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>${up?`<button class="btn gold" type="button" data-up="1" style="width:100%;margin-top:8px">총괄 사업운·신년사주로 질문 5회·궁합 2회 받기</button>`:''}`;
+      const ub=out.querySelector('[data-up]');if(ub)ub.addEventListener('click',()=>goTo('go-cal'));return}
     const rd=res.body.getReader(),dc=new TextDecoder();let t='';
     for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=renderAI(t,false,mode);const ps=out.querySelectorAll('p,li,.key,.qh');const last=ps[ps.length-1];if(last)last.classList.add('cur')}
     if(!t.trim()){out.innerHTML='<p class="err">빈 답이 왔어요. 다시 시도해 주세요.</p>';return}
@@ -9533,7 +9552,7 @@ const cs=$('cs'),cl=$('cl');
 [cs,cl].forEach(e=>e.addEventListener('change',()=>{$('leapw').hidden=!cl.checked}));
 $('notime').addEventListener('change',e=>{$('hh').disabled=$('mm').disabled=e.target.checked});
 $('f').addEventListener('submit',e=>{
-  e.preventDefault();$('resume').style.display='none';
+  e.preventDefault();$('resume').style.display='none';LSset('saju_name_v1',$('nm').value.trim().slice(0,10)||null);
   const n=id=>parseInt($(id).value,10);
   const v={cal:cl.checked?'lunar':'solar',y:n('y'),m:n('m'),d:n('d'),hh:n('hh'),mi:isNaN(n('mm'))?0:n('mm'),g:+$('g').value,leap:$('leap').checked,notime:$('notime').checked};
   const bad=(!(v.y>=1920&&v.y<=2025))?'태어난 해를 1920~2025 사이 네 자리로 넣어주세요.':(!(v.m>=1&&v.m<=12))?'월을 1~12로 넣어주세요.':(!(v.d>=1&&v.d<=31))?'일을 1~31로 넣어주세요.':(!v.notime&&!(v.hh>=0&&v.hh<=23))?'시를 0~23으로 넣거나 "시간을 몰라요"를 눌러주세요.':(!(v.mi>=0&&v.mi<=59))?'분을 0~59로 넣어주세요.':'';
@@ -9609,6 +9628,7 @@ $('buyp').addEventListener('click',()=>startPay('premium'));
   if(ORDER&&ORDER.v){const r=$('resume');r.innerHTML='결제한 사주 리포트가 있어요. <a href="#" id="resume_go"><b>이어 보기</b></a>';r.style.display='block';$('resume_go').addEventListener('click',e=>{e.preventDefault();showFor(ORDER.v)})}
 })();
 $('again').addEventListener('click',()=>goTo('top'));
+$('nm').value=NAME(); // 저장된 호칭 미리 채움
 if(ORDER&&!ORDER.amount)refreshLeft().then(()=>{if(lastR){renderPaid(lastR);buildNav()}}); // 예전 결제 기록에 결제액이 없으면 서버에서 받아 둠(업그레이드 차액 계산용)
 }
 </script>
