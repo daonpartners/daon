@@ -310,7 +310,7 @@ footer a{color:inherit}
 
   <p class="toast" id="resume" style="margin-bottom:14px"></p>
   <form id="f" novalidate>
-    <label class="nmw">어떻게 불러드릴까요? <small>(선택)</small><input id="nm" maxlength="10" placeholder="예: 김 사장, 화진" autocomplete="off"></label>
+    <label class="nmw">이름<input id="nm" maxlength="10" placeholder="홍길동" autocomplete="name"></label>
     <div class="seg" role="radiogroup" aria-label="달력">
       <input type="radio" name="cal" id="cs" value="solar" checked><label for="cs">양력</label>
       <input type="radio" name="cal" id="cl" value="lunar"><label for="cl">음력</label>
@@ -9430,7 +9430,7 @@ function renderSummary(r){
   const V=verdict(r);r.V=V;$('sum_t').textContent=`${NAME()?NAME()+' 사장님':'사장님'} 사주 한 장 요약`;
   $('sum').innerHTML=[['性','성향','나는 어떤 사장인가',`<b>${V.type}</b><br>${V.typeTxt}`],['向','방향','어디서 돈이 남는가',isOpen(r)?V.dir:`채울 기운 ${EL[r.B.yong]}(${ELH[r.B.yong]}) · 맞는 업종은 비책에서 공개`],['志','목표','지금 무엇을 이뤄야 하나',V.goal],['果','결과','2027년 어떻게 흘러가나',V.res]].map(([h,k,q,a])=>`<div class="srow"><b>${h}</b><div><span>${k} · ${q}</span><p>${a}</p></div></div>`).join('');
 }
-// 호칭(선택): 이 기기에만 저장. 풀이에서 "○○ 사장님"으로 부름
+// 이름: 이 기기에만 저장. 화면과 풀이에서 "○○○ 사장님"으로 부름(비우면 "사장님")
 const NAME=()=>String(LS('saju_name_v1')||'').replace(/[<>{}\[\]"'`\\]/g,'').trim().slice(0,10);
 function sajuText(r,v){
   const A=r.A||analyze(r,v),pn=['년주','월주','일주','시주'];
