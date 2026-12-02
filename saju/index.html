@@ -382,13 +382,13 @@ footer a{color:inherit}
         <div class="plans" id="plans">
           <div class="plan">
             <h4>기본</h4><p class="pp" id="pp_basic"></p>
-            <ul><li>AI 맞춤 리포트 1회</li><li>고민 질문 3회 · 동업자·직원 궁합 1회</li><li>비책 전체 · 2027년 달마다 흐름</li><li>개업·계약 좋은 날 고르기</li></ul>
+            <ul><li>맞춤 사업운 리포트 1회</li><li>고민 질문 3회 · 동업자·직원 궁합 1회</li><li>비책 전체 · 2027년 달마다 흐름</li><li>개업·계약 좋은 날 고르기</li></ul>
             <button class="btn gold" type="button" id="buy">기본 열기</button>
           </div>
           <div class="plan pre">
             <span class="pbadge">사장님 추천</span>
             <h4>총괄 사업운·신년사주 <small style="font:600 12px inherit;color:#b8862e">프리미엄</small></h4><p class="pp"><b>19,900원</b></p>
-            <ul><li><b>기본 전부</b>(총괄 사업운 AI 리포트) + 고민 질문 5회 · 궁합 2회</li><li><b>사주 장사 달력</b> 우리 가게 성수기·비수기와 겹친 2027 장사 계획</li><li><b>2027 매달 사장 리포트 12회</b> 매달 1일 그달 리포트가 열려요</li><li><b>다온파트너스 혜택</b> 업무자동화 상담 무료 · 정책자금·지원사업 안내</li></ul>
+            <ul><li><b>기본 전부</b>(총괄 사업운 리포트) + 고민 질문 5회 · 궁합 2회</li><li><b>사주 장사 달력</b> 우리 가게 성수기·비수기와 겹친 2027 장사 계획</li><li><b>2027 매달 사장 리포트 12회</b> 매달 1일 그달 리포트가 열려요</li><li><b>다온파트너스 혜택</b> 업무자동화 상담 무료 · 정책자금·지원사업 안내</li></ul>
             <button class="btn gold" type="button" id="buyp">총괄 사업운·신년사주 열기 · 19,900원</button>
           </div>
         </div>
@@ -9207,9 +9207,9 @@ function renderPaid(r){
   const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
   const def=opts[1];
   P.innerHTML=`<p class="note" id="leftline" style="margin:0 0 12px">${leftText()}</p>
-    <h3 class="sub" id="go-ai" style="margin-top:0">AI 맞춤 사주 리포트</h3>
+    <h3 class="sub" id="go-ai" style="margin-top:0">맞춤 사업운 리포트</h3>
     <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
-    <button class="btn" type="button" id="ai_go" style="width:100%">AI 리포트 쓰기</button>
+    <button class="btn" type="button" id="ai_go" style="width:100%">사업운 리포트 받기</button>
     <div class="card ai" id="ai_out" style="display:none;margin-top:12px"></div>
     <h3 class="sub">사장님 고민 물어보기</h3>
     <textarea id="q_in" maxlength="300" placeholder="예: 내년 봄에 2호점을 내도 될까요? / 지금 가게를 정리하고 업종을 바꿔도 될까요?"></textarea>
@@ -9243,7 +9243,7 @@ function renderPaid(r){
     ${premiumHTML(r)}`;
   bindPremium(r);
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
-  {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 AI 리포트 (저장됨)'}}
+  {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 사업운 리포트 (저장됨)'}}
   $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
   $('tk_m').addEventListener('change',e=>{const[y,m]=e.target.value.split('-').map(Number);$('tk_out').innerHTML=dayList(r,y,m)});
   $('p_go').addEventListener('click',e=>{
@@ -9487,11 +9487,11 @@ function showAI(out,t,mode){
 async function runAI(r,v,mode,q,out,btn,text){
   const T=text||sajuText(r,v),K=aiKey(mode,q,T),saved=LS(K);
   if(saved&&saved.t){showAI(out,saved.t,mode);return}
-  btn.disabled=true;const label=btn.textContent;btn.textContent=mode==='match'?'AI 궁합 풀이 쓰는 중…':mode==='month'?'쓰는 중…':'풀이 쓰는 중…';
+  btn.disabled=true;const label=btn.textContent;btn.textContent=mode==='match'?'궁합 풀이 쓰는 중…':mode==='month'?'쓰는 중…':'풀이 쓰는 중…';
   out.style.display='block';out.innerHTML=`<p class="note cur">${mode==='match'?'두 사람 사주를 나란히 펼쳐 보는 중이에요':'사주를 펼쳐 보는 중이에요'}</p>`;
   try{
     const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,token:ADMIN||(ORDER?ORDER.token:''),saju:{text:T}})});
-    if(!res.ok||!res.body){let m='AI 풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
+    if(!res.ok||!res.body){let m='풀이를 불러오지 못했어요.';try{m=(await res.json()).message||m}catch(_){}out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>`;return}
     const rd=res.body.getReader(),dc=new TextDecoder();let t='';
     for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=renderAI(t,false,mode);const ps=out.querySelectorAll('p,li,.key,.qh');const last=ps[ps.length-1];if(last)last.classList.add('cur')}
     if(!t.trim()){out.innerHTML='<p class="err">빈 답이 왔어요. 다시 시도해 주세요.</p>';return}
@@ -9504,7 +9504,7 @@ async function runAI(r,v,mode,q,out,btn,text){
 function buildNav(){
   const preview=lastR&&isOpen(lastR);
   const L=[['top','처음으로'],['go-sum','요약'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027'],['go-tip','비책']];
-  if(preview)L.push(['go-ai','AI 리포트'],['go-month','월별'],['go-match','궁합']);
+  if(preview)L.push(['go-ai','리포트'],['go-month','월별'],['go-match','궁합']);
   if(preview&&isPremium(lastR))L.push(['go-cal','장사달력'],['go-mrep','월간'],['go-perk','혜택']);else L.push(['go-paid','상세 리포트']);
   $('qin').innerHTML=L.map(([id,t])=>`<a href="#${id==='top'?'':id}" data-go="${id}"${id==='top'?' class="home"':''}>${t}</a>`).join('');
   $('qnav').hidden=false;
@@ -9558,7 +9558,7 @@ const SS=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},SSset=(
 const ADMIN=SS('saju_admin_v1');
 const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
 function isOpen(r){return !!ADMIN||location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
-function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. AI 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}남은 이용 횟수: AI 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
+function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. 상세 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}남은 이용 횟수: 사업운 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
 async function refreshLeft(){if(!ORDER)return;try{const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status',token:ORDER.token})});const j=await res.json();if(j.ok){ORDER.left=j.left;if(j.product)ORDER.product=j.product;if(j.left&&j.left.amount)ORDER.amount=j.left.amount;LSset('saju_order_v1',ORDER)}}catch(_){}const el=$('leftline');if(el)el.innerHTML=leftText()}
 function say(m){const t=$('toast');t.textContent=m;t.style.display='block'}
 function fillForm(v){$('y').value=v.y;$('m').value=v.m;$('d').value=v.d;$('hh').value=v.notime?'':v.hh;$('mm').value=v.notime?'':v.mi;$('g').value=String(v.g);cl.checked=v.cal==='lunar';cs.checked=!cl.checked;$('leapw').hidden=!cl.checked;$('leap').checked=!!v.leap;$('notime').checked=!!v.notime;$('hh').disabled=$('mm').disabled=!!v.notime}
