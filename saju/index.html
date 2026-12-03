@@ -9970,7 +9970,7 @@ async function loadReviews(){
 loadReviews();
 $('nm').value=NAME(); // 저장된 호칭 미리 채움
 document.querySelectorAll('[data-kk]').forEach(a=>a.addEventListener('click',()=>hit('kakao'))); // 카톡 문의 클릭 수(앱별 유입 집계)
-if(ADMIN){const a=document.createElement('a');a.href='admin.html#admin='+ADMIN;a.textContent='관리자 통계';a.className='adminlink';document.body.appendChild(a)}
+if(ADMIN){const a=document.createElement('a');a.href='admin.html#admin='+ADMIN;a.textContent='관리자 통계';a.className='adminlink';document.body.appendChild(a);const o=document.createElement('button');o.type='button';o.textContent='손님 화면으로 보기';o.className='adminlink';o.style.left='118px';o.style.border='0';o.style.cursor='pointer';o.addEventListener('click',()=>{try{sessionStorage.removeItem('saju_admin_v1')}catch(_){}location.replace(location.pathname)});document.body.appendChild(o)} // 관리자 모드는 이 탭에서만 유지(창을 닫으면 꺼짐)
 if(ORDER&&!ORDER.amount)refreshLeft().then(()=>{if(lastR){renderPaid(lastR);buildNav()}}); // 예전 결제 기록에 결제액이 없으면 서버에서 받아 둠(업그레이드 차액 계산용)
 }
 </script>
