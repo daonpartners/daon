@@ -218,8 +218,8 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:700px){.cal{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}.cm b{font-size:15px}.cm .act{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#efe5d0;color:#5a4320}
 .cm.good .act{background:#c8322a;color:#fff}.cm.bad .act{background:#5b5b5b;color:#fff}.cm p{margin:6px 0 0;font-size:13px;line-height:1.5}.cm small{color:var(--mute)}
-.chips12{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 4px}.chips12 button{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px inherit;cursor:pointer}
-.chips12 button.hi{background:#c8322a;color:#fff;border-color:#c8322a}.chips12 button.lo{background:#5b5b5b;color:#fff;border-color:#5b5b5b}
+.chips12{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 4px}.chips12 button{height:46px;line-height:1.15;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px inherit;cursor:pointer}
+.chips12 button small{display:block;font-size:11px;font-weight:500;opacity:.8}.chips12 button.hi{background:#c8322a;color:#fff;border-color:#c8322a}.chips12 button.lo{background:#5b5b5b;color:#fff;border-color:#5b5b5b}
 .mlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(min-width:700px){.mlist{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .mlist button{height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px inherit;cursor:pointer;line-height:1.2}.mlist button small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
 .mlist button.on{border-color:#c8a45a;background:light-dark(#fffaf0,#2a2416)}.mlist button:disabled{opacity:.5;cursor:default}.mlist button.cur{outline:2px solid #c8322a}
@@ -9482,8 +9482,8 @@ function premiumHTML(r){
   return `<h3 class="sub" id="go-cal">사주 장사 달력 <small style="font-weight:400;color:var(--mute)">프리미엄</small></h3>
     <p class="note" style="margin:0 0 10px">업종과 우리 가게 성수기·비수기를 고르면, 사주의 달별 흐름과 겹쳐 2027년 달마다 할 일을 정해 드려요. 고른 내용은 이 기기에만 저장돼요.</p>
     <label style="margin-bottom:8px">업종<select id="cal_biz"><option value="">고르세요</option>${BIZ.map(b=>`<option${c.biz===b?' selected':''}>${b}</option>`).join('')}</select></label>
-    <p class="note" style="margin:6px 0 0">달을 누를 때마다 <b style="color:#c8322a">성수기</b> → <b>비수기</b> → 보통으로 바뀌어요.</p>
-    <div class="chips12" id="cal_m">${Array.from({length:12},(_,i)=>i+1).map(m=>`<button type="button" data-m="${m}" class="${c.hi.includes(m)?'hi':c.lo.includes(m)?'lo':''}">${m}월</button>`).join('')}</div>
+    <p class="note" style="margin:6px 0 0">우리 가게 사정을 달마다 알려 주세요. 달을 한 번 누르면 <b style="color:#c8322a">성수기</b>, 두 번 <b>비수기</b>, 세 번 누르면 다시 보통이에요. 고른 대로 아래 달마다 할 일이 바뀌어요.</p>
+    <div class="chips12" id="cal_m">${Array.from({length:12},(_,i)=>i+1).map(m=>`<button type="button" data-m="${m}" class="${c.hi.includes(m)?'hi':c.lo.includes(m)?'lo':''}">${m}월<small>${c.hi.includes(m)?'성수기':c.lo.includes(m)?'비수기':'보통'}</small></button>`).join('')}</div>
     <div id="cal_out" style="margin-top:10px">${calHTML(r)}</div>
     <p class="note">판정 기준: 사주 점수 2점 이상이고 충이 없으면 '좋은 달', 0점이거나 1점 이하에 충이 있으면 '조심할 달'. 여기에 성수기·비수기를 겹쳐 9가지로 나눠요. 좋은 날은 위 '개업·계약하기 좋은 날'과 같은 기준이에요.</p>
 
@@ -9514,6 +9514,7 @@ function bindPremium(r){
   $('cal_biz').addEventListener('change',e=>{const c=LS(calKey(r))||{biz:'',hi:[],lo:[]};c.biz=e.target.value;save(c)});
   $('cal_m').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const m=+b.dataset.m,c=LS(calKey(r))||{biz:'',hi:[],lo:[]};
     if(c.hi.includes(m)){c.hi=c.hi.filter(x=>x!==m);c.lo.push(m);b.className='lo'}else if(c.lo.includes(m)){c.lo=c.lo.filter(x=>x!==m);b.className=''}else{c.hi.push(m);b.className='hi'}
+    b.innerHTML=`${m}월<small>${b.className==='hi'?'성수기':b.className==='lo'?'비수기':'보통'}</small>`;
     c.hi.sort((a,b)=>a-b);c.lo.sort((a,b)=>a-b);save(c)}));
   $('mr_list').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const m=+b.dataset.m;$('mr_list').querySelectorAll('button').forEach(x=>x.classList.toggle('cur',x===b));
     runAI(r,r.v,'month',String(m),$('mr_out'),b,monthText(r,m)).then(()=>{if(LS(aiKey('month',String(m),monthText(r,m)))){b.classList.add('on');b.innerHTML=`${m}월<small>받은 리포트</small>`}})}));
