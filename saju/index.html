@@ -420,6 +420,7 @@ footer a{color:inherit}
       <h2>사장님 운을 채우는 비책</h2>
       <div class="card tipcard" id="tip"></div>
       <p class="note">비책은 전통 명리에서 오행을 보완할 때 쓰는 상징(색·방향·숫자·업종 결)을 정리한 것이에요. 효과를 보장하지 않으며, 생활 속 작은 습관으로 활용해 보세요.</p>
+      <div id="freerev"></div>
     </section>
 
     <section id="go-paid">
@@ -9273,7 +9274,7 @@ function renderPaid(r){
       <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
     $('pp_basic').innerHTML=promoOn()?`<b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b> <small>신년맞이 · 이후 9,900원</small>`:`<b>${WON()}</b>`;
     $('buy').textContent='기본 열기 · '+WON();$('plans').style.display='';$('buyer').style.display='';$('buyinc').style.display='';
-    const pr=$('promo');pr.innerHTML=promoLine();pr.hidden=!promoOn();return;
+    const pr=$('promo');pr.innerHTML=promoLine();pr.hidden=!promoOn();loadReview(true);return;
   }
   $('t3').textContent='상세 리포트';$('promo').hidden=true;$('plans').style.display='none';$('buyer').style.display='none';$('buyinc').style.display='none';$('toast').style.display='none';
   const mo=monthly(r);
@@ -9709,8 +9710,8 @@ const STAT_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-stat'
 function hit(ev){if(ADMIN||location.hash==='#preview'||!/^https:/.test(location.protocol+'//'))return;try{fetch(STAT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'hit',ev}),keepalive:true}).catch(()=>{})}catch(_){}}
 hit('view');
 const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
-function isOpen(r){return !!ADMIN||location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
-function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. 상세 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}남은 이용 횟수: 사업운 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
+function isOpen(r){if(ORDER&&ORDER.trial&&!ORDER.v){ORDER.v=r.v;LSset('saju_order_v1',ORDER)}return !!ADMIN||location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
+function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. 상세 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}${ORDER.trial?'<b>체험단</b> · ':''}남은 이용 횟수: 사업운 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
 async function refreshLeft(){if(!ORDER)return;try{const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status',token:ORDER.token})});const j=await res.json();if(j.ok){ORDER.left=j.left;if(j.product)ORDER.product=j.product;if(j.left&&j.left.amount)ORDER.amount=j.left.amount;LSset('saju_order_v1',ORDER)}}catch(_){}const el=$('leftline');if(el)el.innerHTML=leftText()}
 function say(m){const t=$('toast');t.textContent=m;t.style.display='block'}
 function fillForm(v){$('y').value=v.y;$('m').value=v.m;$('d').value=v.d;$('hh').value=v.notime?'':v.hh;$('mm').value=v.notime?'':v.mi;$('g').value=String(v.g);cl.checked=v.cal==='lunar';cs.checked=!cl.checked;$('leapw').hidden=!cl.checked;$('leap').checked=!!v.leap;$('notime').checked=!!v.notime;$('hh').disabled=$('mm').disabled=!!v.notime}
@@ -9770,6 +9771,7 @@ $('buyp').addEventListener('click',()=>startPay('premium'));
 $('again').addEventListener('click',()=>goTo('top'));
 // 다시 열기: 서버가 돌려준 이용권으로 결제 화면을 복원
 function restoreFrom(j){
+  if(!j.v&&j.trial){ORDER={token:j.token,v:null,trial:true,left:j.left,test:j.test,pid:j.pid,product:j.product,amount:0};LSset('saju_order_v1',ORDER);$('rst').open=false;goTo('top');say('체험 이용권이 적용됐어요. 생년월일을 넣고 "내 사업운 보기"를 눌러 주세요. (처음 넣은 생년월일로 고정돼요)');return}
   if(!j.v){say('결제 정보는 찾았지만 생년월일 기록이 없어요. 맨 아래 카카오톡 문의로 알려 주세요.');return}
   ORDER={token:j.token,v:j.v,left:j.left,test:j.test,pid:j.pid,product:j.product,amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);
   if(j.name){LSset('saju_name_v1',j.name);$('nm').value=j.name}
@@ -9785,11 +9787,13 @@ $('r_go').addEventListener('click',async()=>{
 });
 // 후기: 결제한 손님만 작성(이용권 1건당 1개), 관리자가 승인한 것만 결제 칸 위에 보임
 const RBIZ=['음식점','카페·디저트','소매·판매','미용·뷰티','교육·학원','서비스업','온라인·쇼핑몰','창업 준비','기타'];
-async function loadReview(){
-  const box=$('revbox'),tok=ADMIN||(ORDER&&ORDER.token);if(!box||!tok)return;
-  let mine=null;try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'myreview',token:tok})})).json();mine=j.review}catch(_){}
+async function loadReview(free){
+  const tok=free?null:ADMIN||(ORDER&&ORDER.token);
+  if(!free){const f=$('freerev');if(f)f.innerHTML=''}else if(ADMIN||(ORDER&&ORDER.token))return; // 결제 손님은 결제 화면의 후기 칸만
+  const box=$(free?'freerev':'revbox');if(!box||(!free&&!tok))return;
+  let mine=null;if(!free)try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'myreview',token:tok})})).json();mine=j.review}catch(_){}
   let st=mine?mine.stars:0;
-  const draw=()=>{box.innerHTML=`<div class="rv" id="go-rev"><h3>${mine?'남긴 후기':'풀이는 어떠셨어요?'}</h3><p class="note" style="margin:0">${mine?(mine.approved?'사이트에 게시된 후기예요. 고치면 다시 확인 후 게시돼요.':'확인 후 사이트에 게시돼요. 고쳐서 다시 보낼 수 있어요.'):'다른 사장님들이 고를 때 큰 도움이 돼요. 확인 후 사이트에 게시돼요.'}</p>
+  const draw=()=>{box.innerHTML=`<div class="rv" id="go-rev"><h3>${mine?'남긴 후기':free?'무료 풀이는 어떠셨어요?':'풀이는 어떠셨어요?'}</h3><p class="note" style="margin:0">${mine?(mine.approved?'사이트에 게시된 후기예요. 고치면 다시 확인 후 게시돼요.':'확인 후 사이트에 게시돼요. 고쳐서 다시 보낼 수 있어요.'):'다른 사장님들이 고를 때 큰 도움이 돼요. 확인 후 사이트에 게시돼요.'}</p>
     <div class="st" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n}점">★</button>`).join('')}</div>
     <select id="rv_biz"><option value="">업종 (선택)</option>${RBIZ.map(b=>`<option ${mine&&mine.biz===b?'selected':''}>${b}</option>`).join('')}</select>
     <span class="cnt" id="rv_n">0/300</span><textarea id="rv_t" maxlength="300" placeholder="예: 2호점 시기를 고민했는데 달마다 흐름을 보고 정리가 됐어요.">${mine?esc(mine.body):''}</textarea>
@@ -9801,8 +9805,9 @@ async function loadReview(){
       const e=$('rv_err');e.textContent='';
       if(!st){e.textContent='별점을 골라 주세요.';return}if(t.value.trim().length<10){e.textContent='후기를 10자 이상 적어 주세요.';return}if(!$('rv_ok').checked){e.textContent='게시 동의에 체크해 주세요.';return}
       $('rv_go').disabled=true;
-      try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'review',token:tok,stars:st,body:t.value,biz:$('rv_biz').value,name:NAME(),consent:true})})).json();
+      try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'review',token:tok||undefined,stars:st,body:t.value,biz:$('rv_biz').value,name:NAME(),consent:true})})).json();
         if(!j.ok){e.textContent=j.message||'저장하지 못했어요.';$('rv_go').disabled=false;return}
+        if(free){box.innerHTML='<div class="rv"><p class="ok" style="margin:0">고맙습니다! 후기가 접수됐어요. 확인 후 사이트에 게시돼요.</p></div>';return}
         mine={stars:st,body:t.value.trim(),biz:$('rv_biz').value,approved:false};draw();box.querySelector('.note').innerHTML='<span class="ok">고맙습니다! 후기가 접수됐어요.</span> 확인 후 사이트에 게시돼요.';
       }catch(_){e.textContent='인터넷 연결을 확인해 주세요.';$('rv_go').disabled=false}
     });
@@ -9813,7 +9818,7 @@ async function loadReviews(){
   try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reviews'})})).json();
     const L=(j.reviews||[]);if(!L.length)return;
     const avg=(L.reduce((a,x)=>a+x.stars,0)/L.length).toFixed(1),star=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-    const item=x=>`<div class="it"><span class="s">${star(x.stars)}</span><p>${esc(x.body)}</p><small>${esc(x.name_mask||'익명')} 사장님${x.biz?' · '+esc(x.biz):''} · ${x.product==='premium'?'프리미엄':'기본'} 구매 · ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small></div>`;
+    const item=x=>`<div class="it"><span class="s">${star(x.stars)}</span><p>${esc(x.body)}</p><small>${esc(x.name_mask||'익명')} 사장님${x.biz?' · '+esc(x.biz):''} · ${x.kind==='free'?'무료 풀이 이용':x.kind==='trial'?'<b>체험단 · 무료 제공받아 작성</b>':(x.product==='premium'?'프리미엄':'기본')+' 구매'} · ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small></div>`;
     box.innerHTML=`<h3>먼저 받아 본 사장님들 <span class="avg">★ ${avg}</span> <small style="font-weight:400;color:var(--mute)">후기 ${L.length}개</small></h3>${L.slice(0,3).map(item).join('')}${L.length>3?`<button class="btn ghost more" type="button" id="rv_more">후기 더 보기</button>`:''}`;
     box.hidden=false;const m=$('rv_more');if(m)m.addEventListener('click',()=>{m.outerHTML=L.slice(3).map(item).join('')});
   }catch(_){}
