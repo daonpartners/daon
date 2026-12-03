@@ -198,6 +198,7 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .hkone{margin:8px 0 0;text-align:center;font-size:12.5px;color:#6b5332}.hkone b{color:#c8322a}
 .hinc{margin:12px 0 0;max-width:560px;font-size:14px;line-height:1.65;color:#e9dcc2}.hinc b{display:block;color:#f3d68e;font-size:14.5px}.hinc small{color:#cbb88f;font-size:12.5px}
 .payterm{margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.6;text-align:left}.payterm li+li{margin-top:4px}.payterm b{color:var(--ink)}
+.kakao{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 6px;padding:12px;border-radius:12px;background:#FEE500;color:#191919;font-weight:700;font-size:15px;text-decoration:none}.kakao+small{display:block;text-align:center;font-size:12px;color:var(--mute);margin-bottom:14px}
 .adminlink{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 12px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .rst{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.rst summary{cursor:pointer;font-size:14.5px}.rst p{font-size:14px;margin:10px 0}
 .buyer{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:0 0 12px}.buyer .bt{margin:0 0 8px;font-weight:700;font-size:14.5px}.buyer label{display:block;margin-bottom:8px}.buyer small{display:block;font-size:12.5px;color:var(--mute);line-height:1.55}
@@ -357,7 +358,7 @@ footer a{color:inherit}
     <div class="row"><label>태어난 해<input id="r_y" inputmode="numeric" maxlength="4" placeholder="1978"></label><label>월<input id="r_m" inputmode="numeric" maxlength="2" placeholder="6"></label><label>일<input id="r_d" inputmode="numeric" maxlength="2" placeholder="15"></label></div>
     <p class="err" id="r_err" role="alert"></p>
     <button class="btn ghost" type="button" id="r_go" style="width:100%">결제한 리포트 다시 열기</button>
-    <p class="note" style="margin-top:8px">생년월일은 결제할 때와 같은 달력(양력·음력) 기준으로 넣어 주세요. 찾지 못하면 하단 연락처로 문의해 주세요.</p>
+    <p class="note" style="margin-top:8px">생년월일은 결제할 때와 같은 달력(양력·음력) 기준으로 넣어 주세요. 찾지 못하면 <a href="https://pf.kakao.com/_ZVtsX/chat" target="_blank" rel="noopener" data-kk><b>카카오톡 문의</b></a>로 <b>[사주]</b>라고 보내 주세요.</p>
   </details>
 
   <div id="out" aria-live="polite">
@@ -451,6 +452,7 @@ footer a{color:inherit}
   </div>
 
   <footer>
+    <a class="kakao" href="https://pf.kakao.com/_ZVtsX/chat" target="_blank" rel="noopener" data-kk>카카오톡으로 문의하기</a><small>첫 메시지에 <b>[사주]</b>라고 먼저 보내 주시면 더 빨리 도와드려요.</small>
     <nav class="flinks"><a href="terms.html">이용약관</a><a href="privacy.html"><b>개인정보처리방침</b></a><a href="refund.html">환불정책</a></nav>
     <ul class="ftnote">
       <li>사주 풀이는 참고용 이야기예요. 투자·대출·폐업 같은 중요한 결정은 사장님 판단과 전문가 상담으로 하세요.</li>
@@ -9764,7 +9766,7 @@ $('buyp').addEventListener('click',()=>startPay('premium'));
 $('again').addEventListener('click',()=>goTo('top'));
 // 다시 열기: 서버가 돌려준 이용권으로 결제 화면을 복원
 function restoreFrom(j){
-  if(!j.v){say('결제 정보는 찾았지만 생년월일 기록이 없어요. 하단 연락처로 문의해 주세요.');return}
+  if(!j.v){say('결제 정보는 찾았지만 생년월일 기록이 없어요. 맨 아래 카카오톡 문의로 알려 주세요.');return}
   ORDER={token:j.token,v:j.v,left:j.left,test:j.test,pid:j.pid,product:j.product,amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);
   if(j.name){LSset('saju_name_v1',j.name);$('nm').value=j.name}
   $('rst').open=false;showFor(j.v);setTimeout(()=>goTo('go-paid'),300);
@@ -9778,6 +9780,7 @@ $('r_go').addEventListener('click',async()=>{
   catch(_){$('r_err').textContent='인터넷 연결을 확인해 주세요.'}finally{$('r_go').disabled=false}
 });
 $('nm').value=NAME(); // 저장된 호칭 미리 채움
+document.querySelectorAll('[data-kk]').forEach(a=>a.addEventListener('click',()=>hit('kakao'))); // 카톡 문의 클릭 수(앱별 유입 집계)
 if(ADMIN){const a=document.createElement('a');a.href='admin.html#admin='+ADMIN;a.textContent='관리자 통계';a.className='adminlink';document.body.appendChild(a)}
 if(ORDER&&!ORDER.amount)refreshLeft().then(()=>{if(lastR){renderPaid(lastR);buildNav()}}); // 예전 결제 기록에 결제액이 없으면 서버에서 받아 둠(업그레이드 차액 계산용)
 }

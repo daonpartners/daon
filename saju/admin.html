@@ -77,11 +77,12 @@ function render(){
     <div class="c"><span>결제 칸으로 이동</span><b>${pw}</b><small>무료 풀이의 ${pct(pw,c)}</small></div>
     <div class="c"><span>결제창 열기</span><b>${bc}</b></div>
     <div class="c"><span>결제 완료</span><b>${buyers}</b><small>무료 풀이의 ${pct(buyers,c)}${ord.length-buyers?` · 업그레이드 ${ord.length-buyers}`:''}</small></div>
+    <div class="c"><span>카톡 문의 클릭</span><b>${sumEv('kakao',from)}</b><small>사주에서 누른 횟수</small></div>
     <div class="c"><span>매출</span><b>${won(rev)}</b><small>기본 ${ord.filter(o=>o.product==='basic').length} · 총괄 ${ord.filter(o=>o.product==='premium').length}</small></div>
   </div>`;
   // 날짜별
   const days=[];for(let i=0;i<Math.max(range,7);i++)days.push(back(i));
-  h+=`<h2>날짜별</h2><div class="tw"><table><thead><tr><th>날짜</th><th>방문</th><th>무료 풀이</th><th>결제 칸 이동</th><th>결제창</th><th>결제</th><th>매출</th></tr></thead><tbody>${days.map(d=>{const o=real.filter(x=>dayOf(x.paid_at)===d),e=k=>D.events.filter(x=>x.ev===k&&x.day===d).reduce((a,x)=>a+x.n,0);return `<tr><td>${d}</td><td>${e('view')}</td><td>${e('calc')}</td><td>${e('paywall')}</td><td>${e('buy_basic')+e('buy_premium')+e('buy_up')}</td><td>${o.length}</td><td>${won(o.reduce((a,x)=>a+x.amount,0))}</td></tr>`}).join('')}</tbody></table></div>`;
+  h+=`<h2>날짜별</h2><div class="tw"><table><thead><tr><th>날짜</th><th>방문</th><th>무료 풀이</th><th>결제 칸 이동</th><th>결제창</th><th>결제</th><th>카톡 문의</th><th>매출</th></tr></thead><tbody>${days.map(d=>{const o=real.filter(x=>dayOf(x.paid_at)===d),e=k=>D.events.filter(x=>x.ev===k&&x.day===d).reduce((a,x)=>a+x.n,0);return `<tr><td>${d}</td><td>${e('view')}</td><td>${e('calc')}</td><td>${e('paywall')}</td><td>${e('buy_basic')+e('buy_premium')+e('buy_up')}</td><td>${o.length}</td><td>${e('kakao')}</td><td>${won(o.reduce((a,x)=>a+x.amount,0))}</td></tr>`}).join('')}</tbody></table></div>`;
   // 결제 목록
   const bd=o=>o.birth&&o.birth.y?`${o.birth.cal==='lunar'?'음':'양'} ${o.birth.y}.${o.birth.m}.${o.birth.d}`:'-';
   const ph=p=>p?p.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-';
