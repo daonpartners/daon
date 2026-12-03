@@ -9387,7 +9387,7 @@ function premiumHTML(r){
 
     <h3 class="sub" id="go-mrep">2027 매달 사장 리포트 <small style="font-weight:400;color:var(--mute)">프리미엄</small></h3>
     <p class="note" style="margin:0 0 10px">매달 1일(한국 시간)에 그달 리포트가 열려요. 위 장사 달력에 고른 업종·성수기도 함께 반영돼요. 받은 리포트는 이 기기에 저장돼요.</p>
-    <div class="mlist" id="mr_list">${Array.from({length:12},(_,i)=>i+1).map(m=>{const op=monthOpen(m),sv=op&&LS(aiKey('month',String(m),monthText(r,m)));return `<button type="button" data-m="${m}"${op?'':' disabled'} class="${sv?'on':''}">${m}월<small>${sv?'받은 리포트':op?'열림':`${m}월 1일 열림`}</small></button>`}).join('')}</div>
+    ${ORDER&&ORDER.trial&&!ADMIN?'<p class="note"><b>체험 이용권에는 매달 리포트가 포함되지 않아요.</b> 프리미엄을 결제하면 2027년 1월부터 매달 받아볼 수 있어요.</p>':''}<div class="mlist" id="mr_list">${Array.from({length:12},(_,i)=>i+1).map(m=>{const op=monthOpen(m)&&!(ORDER&&ORDER.trial&&!ADMIN),sv=op&&LS(aiKey('month',String(m),monthText(r,m)));return `<button type="button" data-m="${m}"${op?'':' disabled'} class="${sv?'on':''}">${m}월<small>${sv?'받은 리포트':op?'열림':`${m}월 1일 열림`}</small></button>`}).join('')}</div>
     <div class="card ai" id="mr_out" style="display:none;margin-top:12px"></div>
 
     <h3 class="sub" id="go-perk">다온파트너스 혜택 <small style="font-weight:400;color:var(--mute)">프리미엄</small></h3>
