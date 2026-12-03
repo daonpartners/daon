@@ -159,7 +159,7 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .tipdo li::before{content:"✓";position:absolute;left:4px;color:var(--seal);font-weight:800}
 .tipdo li.x::before{content:"✕"}
 .dtags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.dtags i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.dtags i.g{border-color:var(--seal);color:var(--seal)}
+.dtags i.g{border-color:var(--seal);color:var(--seal)}.dtags i.o{border-color:#b8862e;color:#8a5f12;background:light-dark(#fbf3df,#2a2416);font-weight:700}
 .days .best{border-color:#e9c46a;background:light-dark(#fffaf0,#2a2416)}.days .best b em{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--seal);color:#fff;font-size:13px;margin-right:8px;vertical-align:1px}
 .days b small{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
 .sum{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
@@ -9210,7 +9210,7 @@ function bestYear(r){
   return pickDays(c,5,14);
 }
 function dayTags(x){
-  const T=[];if(x.saju>=6)T.push('<i class="g">사주 길일</i>');if(x.k&&x.k!=='open'){if(x.fit)T.push(`<i>${PUR[x.k].n} 길일</i>`)}else if(x.open)T.push('<i>개업 길일</i>');else if(x.deal)T.push('<i>계약 길일</i>');if(x.son)T.push('<i>손 없는 날</i>');if(x.hw)T.push('<i>황도일</i>');if(x.msc>=3)T.push('<i>좋은 달</i>');
+  const T=[];if(x.saju>=6)T.push('<i class="g">사주 길일</i>');if(x.k&&x.k!=='open'){if(x.fit)T.push(`<i class="o">${PUR[x.k].n} 길일</i>`)}else if(x.open)T.push('<i class="o">개업 길일</i>');else if(x.deal)T.push('<i class="o">계약 길일</i>');if(x.son)T.push('<i>손 없는 날</i>');if(x.hw)T.push('<i>황도일</i>');if(x.msc>=3)T.push('<i>좋은 달</i>');
   return `<span class="dtags">${T.join('')}</span>`;
 }
 function dayCard(x,rank){
@@ -9401,6 +9401,7 @@ function renderPaid(r){
 
     <h3 class="sub">2027년, 사장님께 가장 좋은 개업일 TOP 5</h3>
     <p class="note" style="margin:0 0 10px">사주와 전통 택일, 손 없는 날을 모두 따져 1년 중 가장 좋은 날을 골랐어요.</p>
+    <p class="note" style="margin:0 0 8px">5개 날짜 모두 <b style="color:#8a5f12">개업 길일</b>(만세력에 개업 開市이 좋다고 나온 날)이면서 <b style="color:var(--seal)">사주 길일</b>(사장님께 돈·일이 붙는 날)인 날만 골랐어요. 손 없는 날·황도일·좋은 달은 더해진 점수예요.</p>
     <div class="days" id="tk_best">${bestYear(r).map((x,i)=>dayCard(x,i+1)).join('')||'<div><p>올해 남은 날 중 기준을 모두 넘는 날이 없어요. 아래에서 달을 골라 보세요.</p></div>'}</div>
     <h3 class="sub" id="go-days">목적과 달을 골라 좋은 날 찾기</h3>
     <label style="margin-bottom:8px">무엇을 할 날인가요?<select id="tk_k">${Object.entries(PUR).map(([k,x])=>`<option value="${k}">${x.n}</option>`).join('')}</select></label>
