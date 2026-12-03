@@ -199,6 +199,8 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .hinc{margin:12px 0 0;max-width:560px;font-size:14px;line-height:1.65;color:#e9dcc2}.hinc b{display:block;color:#f3d68e;font-size:14.5px}.hinc small{color:#cbb88f;font-size:12.5px}
 .payterm{margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.6;text-align:left}.payterm li+li{margin-top:4px}.payterm b{color:var(--ink)}
 .kakao{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 6px;padding:12px;border-radius:12px;background:#FEE500;color:#191919;font-weight:700;font-size:15px;text-decoration:none}.kakao+small{display:block;text-align:center;font-size:12px;color:var(--mute);margin-bottom:14px}
+.rv{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);margin:6px 0 18px}.rv h3{margin:0 0 4px;font-size:16px}.rv .st{display:flex;gap:4px;margin:8px 0}.rv .st button{font-size:28px;line-height:1;background:none;border:0;color:#d9cfc2;cursor:pointer;padding:0 2px}.rv .st button.on{color:#e0a526}.rv select,.rv textarea{width:100%;box-sizing:border-box;margin:4px 0 8px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}.rv textarea{min-height:84px;resize:vertical}.rv .cnt{float:right;font-size:12px;color:var(--mute)}.rv .ok{color:#2e7d4f;font-weight:700}
+.rvl{margin:0 0 16px}.rvl h3{font-size:16px;margin:0 0 8px}.rvl .avg{color:#e0a526;font-weight:700}.rvl .it{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin:0 0 8px}.rvl .it .s{color:#e0a526;letter-spacing:1px}.rvl .it p{margin:6px 0 4px;font-size:14.5px;line-height:1.55}.rvl .it small{color:var(--mute);font-size:12px}.rvl .more{width:100%}
 .adminlink{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 12px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .rst{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.rst summary{cursor:pointer;font-size:14.5px}.rst p{font-size:14px;margin:10px 0}
 .buyer{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:0 0 12px}.buyer .bt{margin:0 0 8px;font-weight:700;font-size:14.5px}.buyer label{display:block;margin-bottom:8px}.buyer small{display:block;font-size:12.5px;color:var(--mute);line-height:1.55}
@@ -424,6 +426,7 @@ footer a{color:inherit}
       <h2 id="t3">여기까지가 절반이에요</h2>
       <div id="paid"></div>
       <div class="cta">
+        <div class="rvl" id="revlist" hidden></div>
         <p class="promo" id="promo" hidden></p>
         <div class="buyer" id="buyer">
           <p class="bt">결제 전에 한 가지만 · 다시 열기용 정보</p>
@@ -9279,6 +9282,7 @@ function renderPaid(r){
   const def=opts[1];
   P.innerHTML=`<p class="note" id="leftline" style="margin:0 0 12px">${leftText()}</p>
     <div id="savedbox"></div>
+    <div id="revbox"></div>
     <h3 class="sub" id="go-ai" style="margin-top:0">맞춤 사업운 리포트</h3>
     <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
     <button class="btn" type="button" id="ai_go" style="width:100%">사업운 리포트 받기</button>
@@ -9318,7 +9322,7 @@ function renderPaid(r){
     <div id="p_out" style="display:none"></div>
     <div class="card ai" id="p_ai" style="display:none;margin-top:12px"></div>
     ${premiumHTML(r)}`;
-  bindPremium(r);loadSaved();
+  bindPremium(r);loadSaved();loadReview();
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
   {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 사업운 리포트 (저장됨)'}}
   $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
@@ -9779,6 +9783,42 @@ $('r_go').addEventListener('click',async()=>{
   try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)})).json();if(j.ok)restoreFrom(j);else $('r_err').textContent=j.message||'찾지 못했어요.'}
   catch(_){$('r_err').textContent='인터넷 연결을 확인해 주세요.'}finally{$('r_go').disabled=false}
 });
+// 후기: 결제한 손님만 작성(이용권 1건당 1개), 관리자가 승인한 것만 결제 칸 위에 보임
+const RBIZ=['음식점','카페·디저트','소매·판매','미용·뷰티','교육·학원','서비스업','온라인·쇼핑몰','창업 준비','기타'];
+async function loadReview(){
+  const box=$('revbox'),tok=ADMIN||(ORDER&&ORDER.token);if(!box||!tok)return;
+  let mine=null;try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'myreview',token:tok})})).json();mine=j.review}catch(_){}
+  let st=mine?mine.stars:0;
+  const draw=()=>{box.innerHTML=`<div class="rv" id="go-rev"><h3>${mine?'남긴 후기':'풀이는 어떠셨어요?'}</h3><p class="note" style="margin:0">${mine?(mine.approved?'사이트에 게시된 후기예요. 고치면 다시 확인 후 게시돼요.':'확인 후 사이트에 게시돼요. 고쳐서 다시 보낼 수 있어요.'):'다른 사장님들이 고를 때 큰 도움이 돼요. 확인 후 사이트에 게시돼요.'}</p>
+    <div class="st" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n}점">★</button>`).join('')}</div>
+    <select id="rv_biz"><option value="">업종 (선택)</option>${RBIZ.map(b=>`<option ${mine&&mine.biz===b?'selected':''}>${b}</option>`).join('')}</select>
+    <span class="cnt" id="rv_n">0/300</span><textarea id="rv_t" maxlength="300" placeholder="예: 2호점 시기를 고민했는데 달마다 흐름을 보고 정리가 됐어요.">${mine?esc(mine.body):''}</textarea>
+    <label class="chk"><input type="checkbox" id="rv_ok" ${mine?'checked':''}> <span>이 후기를 가린 이름(예: ${esc((NAME()||'김').slice(0,1))}○○ 사장님)·업종과 함께 사이트에 게시하는 데 동의해요.</span></label>
+    <p class="err" id="rv_err" role="alert"></p><button class="btn ghost" type="button" id="rv_go" style="width:100%">${mine?'후기 고쳐서 보내기':'후기 남기기'}</button></div>`;
+    box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{st=+b.dataset.s;box.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s<=st))}));
+    const t=$('rv_t'),n=()=>$('rv_n').textContent=t.value.length+'/300';t.addEventListener('input',n);n();
+    $('rv_go').addEventListener('click',async()=>{
+      const e=$('rv_err');e.textContent='';
+      if(!st){e.textContent='별점을 골라 주세요.';return}if(t.value.trim().length<10){e.textContent='후기를 10자 이상 적어 주세요.';return}if(!$('rv_ok').checked){e.textContent='게시 동의에 체크해 주세요.';return}
+      $('rv_go').disabled=true;
+      try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'review',token:tok,stars:st,body:t.value,biz:$('rv_biz').value,name:NAME(),consent:true})})).json();
+        if(!j.ok){e.textContent=j.message||'저장하지 못했어요.';$('rv_go').disabled=false;return}
+        mine={stars:st,body:t.value.trim(),biz:$('rv_biz').value,approved:false};draw();box.querySelector('.note').innerHTML='<span class="ok">고맙습니다! 후기가 접수됐어요.</span> 확인 후 사이트에 게시돼요.';
+      }catch(_){e.textContent='인터넷 연결을 확인해 주세요.';$('rv_go').disabled=false}
+    });
+  };draw();
+}
+async function loadReviews(){
+  const box=$('revlist');if(!box)return;
+  try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reviews'})})).json();
+    const L=(j.reviews||[]);if(!L.length)return;
+    const avg=(L.reduce((a,x)=>a+x.stars,0)/L.length).toFixed(1),star=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+    const item=x=>`<div class="it"><span class="s">${star(x.stars)}</span><p>${esc(x.body)}</p><small>${esc(x.name_mask||'익명')} 사장님${x.biz?' · '+esc(x.biz):''} · ${x.product==='premium'?'프리미엄':'기본'} 구매 · ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small></div>`;
+    box.innerHTML=`<h3>먼저 받아 본 사장님들 <span class="avg">★ ${avg}</span> <small style="font-weight:400;color:var(--mute)">후기 ${L.length}개</small></h3>${L.slice(0,3).map(item).join('')}${L.length>3?`<button class="btn ghost more" type="button" id="rv_more">후기 더 보기</button>`:''}`;
+    box.hidden=false;const m=$('rv_more');if(m)m.addEventListener('click',()=>{m.outerHTML=L.slice(3).map(item).join('')});
+  }catch(_){}
+}
+loadReviews();
 $('nm').value=NAME(); // 저장된 호칭 미리 채움
 document.querySelectorAll('[data-kk]').forEach(a=>a.addEventListener('click',()=>hit('kakao'))); // 카톡 문의 클릭 수(앱별 유입 집계)
 if(ADMIN){const a=document.createElement('a');a.href='admin.html#admin='+ADMIN;a.textContent='관리자 통계';a.className='adminlink';document.body.appendChild(a)}
