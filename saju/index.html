@@ -207,14 +207,24 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .buyer{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:0 0 12px}.buyer .bt{margin:0 0 8px;font-weight:700;font-size:14.5px}.buyer label{display:block;margin-bottom:8px}.buyer small{display:block;font-size:12.5px;color:var(--mute);line-height:1.55}
 .buyer .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.buyer .chk input{width:auto;height:auto;margin-top:4px}
 .saved details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:var(--card)}.saved summary{cursor:pointer;font-weight:700;font-size:14.5px}.saved summary small{font-weight:400;color:var(--mute)}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
-.plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
-.plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
-.plan ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:7px;font-size:14px;line-height:1.5;flex:1}.plan li{padding-left:16px;position:relative}.plan li::before{content:"✓";position:absolute;left:0;color:#b8862e;font-weight:800}
-.plan .btn{width:100%}
-.plan.pre{border:2px solid #c8a45a;background:linear-gradient(180deg,light-dark(#fffaf0,#2a2416),var(--card));box-shadow:0 10px 26px rgba(184,134,46,.18)}
-.pbadge{position:absolute;top:-11px;right:12px;background:#c8322a;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
-@media(max-width:640px){.plans{grid-template-columns:1fr}}
+.plans{display:grid;grid-template-columns:1fr 1.12fr;gap:14px;margin:16px 0 14px;text-align:left;align-items:stretch}
+.plan{position:relative;border:1px solid var(--line);border-radius:16px;padding:20px 18px 18px;background:var(--card);display:flex;flex-direction:column}
+.plan .pname{margin:0;font:800 19px "Nanum Myeongjo",serif;letter-spacing:-.3px}.plan .pdesc{margin:4px 0 12px;font-size:13.5px;color:var(--mute)}
+.plan .pp{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.plan .pnum{font:900 34px/1 "Noto Sans KR",sans-serif;letter-spacing:-1px;color:var(--ink)}.plan .pwon{font-weight:800;font-size:17px;color:var(--ink)}
+.plan .pold{width:100%;font-size:14px;color:var(--mute);text-decoration:line-through}.plan .poff{font-size:12px;font-weight:700;color:#fff;background:#c8322a;border-radius:999px;padding:3px 9px;margin-left:2px}
+.plan .pper{font-size:12.5px;font-weight:700;color:#f3d68e;margin-left:4px}
+.plan ul{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.5;flex:1}
+.plan li{padding-left:22px;position:relative}.plan li::before{content:"";position:absolute;left:0;top:4px;width:15px;height:15px;border-radius:50%;background:#efe4cf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23946a1e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.plan .btn{width:100%;height:54px;font-size:16.5px}
+.btn.line{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.plan.pre{border:0;background:radial-gradient(120% 80% at 100% 0,#4a3418 0,#2a1d12 55%,#1e150c 100%);color:#f6ecd8;box-shadow:0 18px 40px rgba(42,29,18,.35),0 0 0 2px #c8a45a inset}
+.plan.pre .pname,.plan.pre .pnum,.plan.pre .pwon{color:#fff}.plan.pre .pdesc{color:#d9c7a2}.plan.pre .pp{border-bottom-color:rgba(243,214,142,.35)}
+.plan.pre li{color:#efe4cf}.plan.pre li b{color:#fff}.plan.pre li::before{background-color:#c8a45a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%232a1d12' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plan.pre li.star b{color:#f3d68e}
+.ptag{display:inline-block;vertical-align:3px;font:800 11px "Noto Sans KR",sans-serif;color:#2a1d12;background:linear-gradient(180deg,#f3d68e,#c8a45a);border-radius:6px;padding:2px 7px;margin-left:4px}
+.pbadge{position:absolute;top:-13px;right:16px;background:#c8322a;color:#fff;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;box-shadow:0 4px 10px rgba(200,50,42,.35)}
+@media(max-width:640px){.plans{grid-template-columns:1fr}.plan.pre{order:-1}}
 .cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:700px){.cal{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}.cm b{font-size:15px}.cm .act{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#efe5d0;color:#5a4320}
 .cm.good .act{background:#c8322a;color:#fff}.cm.bad .act{background:#5b5b5b;color:#fff}.cm p{margin:6px 0 0;font-size:13px;line-height:1.5}.cm small{color:var(--mute)}
@@ -443,15 +453,19 @@ footer a{color:inherit}
         </div>
         <div class="plans" id="plans">
           <div class="plan">
-            <h4>기본</h4><p class="pp" id="pp_basic"></p>
-            <ul><li>맞춤 사업운 리포트 1회</li><li>고민 질문 3회 · 동업자·직원 궁합 1회</li><li>비책 전체 · 2027년 달마다 흐름</li><li>개업·계약 좋은 날 고르기</li></ul>
-            <button class="btn gold" type="button" id="buy">기본 열기</button>
+            <p class="pname">기본</p>
+            <p class="pdesc">내 사주로 보는 사업운 리포트</p>
+            <div class="pp" id="pp_basic"></div>
+            <ul><li>맞춤 사업운 리포트 <b>1회</b></li><li>고민 질문 <b>3회</b></li><li>동업자·직원 궁합 <b>1회</b></li><li>지난 10년 · 돈 그릇 · 평생 흐름</li><li>비책 전체 · 2027 달마다 흐름</li><li>개업·계약 좋은 날 고르기</li></ul>
+            <button class="btn line" type="button" id="buy">기본 열기</button>
           </div>
           <div class="plan pre">
             <span class="pbadge">사장님 추천</span>
-            <h4>총괄 사업운·신년사주 <small style="font:600 12px inherit;color:#b8862e">프리미엄</small></h4><p class="pp"><b>19,900원</b></p>
-            <ul><li><b>기본 전부</b>(총괄 사업운 리포트) + 고민 질문 5회 · 궁합 2회</li><li><b>사주 장사 달력</b> 우리 가게 성수기·비수기와 겹친 2027 장사 계획</li><li><b>2027 매달 사장 리포트 12회</b> 매달 1일 그달 리포트가 열려요</li><li><b>다온파트너스 혜택</b> 업무자동화 상담 무료 · 정책자금·지원사업 안내</li></ul>
-            <button class="btn gold" type="button" id="buyp">총괄 사업운·신년사주 열기 · 19,900원</button>
+            <p class="pname">총괄 사업운·신년사주 <span class="ptag">프리미엄</span></p>
+            <p class="pdesc">2027년 1년 내내 쓰는 장사 계획서</p>
+            <div class="pp"><span class="pnum">19,900</span><span class="pwon">원</span><span class="pper">한 달 1,658원꼴</span></div>
+            <ul><li><b>기본 전부</b> + 고민 질문 <b>5회</b> · 궁합 <b>2회</b></li><li class="star"><b>사주 장사 달력</b> 우리 가게 성수기·비수기와 겹친 2027 계획</li><li class="star"><b>2027 매달 사장 리포트 12회</b> 매달 1일 그달 리포트가 열려요</li><li class="star"><b>다온파트너스 혜택</b> 업무자동화 상담 무료 · 정책자금 안내</li></ul>
+            <button class="btn gold" type="button" id="buyp">프리미엄 열기 · 19,900원</button>
           </div>
         </div>
         <ul class="payterm" id="buyinc"><li><b>1회 결제</b> · 자동결제·정기결제 없음 · 부가세 포함</li><li><b>바로 열람</b> · 결제하면 이 화면에서 즉시 열려요. 가입·앱 설치 없음</li><li><b>환불</b> · 풀이를 열기 전이면 전액 환불, 풀이가 안 만들어지면 다시 받거나 전액 환불. 풀이를 받은 뒤 단순 변심은 환불되지 않아요. <a href="refund.html">환불정책</a></li></ul>
@@ -9363,7 +9377,7 @@ function renderPaid(r){
       <div class="lock"><h3>동업자·직원과 일 궁합</h3><p>생일 하나만 더 넣으면 돈 문제에서 맞는지 봐요</p><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div>
       <div class="lock"><h3>사장님만의 비책 전체</h3><p>행운의 색·방향·숫자, 맞는 업종, 바로 할 실천과 덜어낼 버릇</p><div class="ln" style="width:80%"></div><div class="ln" style="width:58%"></div></div>
       <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
-    $('pp_basic').innerHTML=promoOn()?`<b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b> <small>신년맞이 · 이후 9,900원</small>`:`<b>${WON()}</b>`;
+    $('pp_basic').innerHTML=promoOn()?`<span class="pold">9,900원</span><span class="pnum">${PROMO_PRICE.toLocaleString('ko-KR')}</span><span class="pwon">원</span><span class="poff">신년맞이 20%↓ · 12/31까지</span>`:`<span class="pnum">${WON().replace('원','')}</span><span class="pwon">원</span>`;
     $('buy').textContent='기본 열기 · '+WON();$('plans').style.display='';$('buyer').style.display='';$('buyinc').style.display='';
     const pr=$('promo');pr.innerHTML=promoLine();pr.hidden=!promoOn();loadReview(true);return;
   }
