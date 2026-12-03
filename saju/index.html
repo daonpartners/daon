@@ -9425,6 +9425,7 @@ function renderPaid(r){
     ${famHTML()}
     ${premiumHTML(r)}`;
   bindPremium(r);loadSaved();loadReview();
+  document.querySelectorAll('[data-kk2]').forEach(a=>a.addEventListener('click',()=>hit('kakao')));
   $('pdf_go').addEventListener('click',e=>savePDF(r,e.currentTarget));bindFam();
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
   {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 사업운 리포트 (저장됨)'}}
@@ -9493,8 +9494,8 @@ function premiumHTML(r){
     <div class="card ai" id="mr_out" style="display:none;margin-top:12px"></div>
 
     <h3 class="sub" id="go-perk">다온파트너스 혜택 <small style="font-weight:400;color:var(--mute)">프리미엄</small></h3>
-    <div class="perk"><h4>① 업무자동화 상담 무료</h4><p>예약·주문 접수, 고객 문자, 장부 정리처럼 매일 반복하는 일을 자동으로 돌리는 방법을 다온파트너스가 무료로 상담해 드려요. (상담 무료 · 실제 구축은 별도 견적)</p><p>신청: 전화 <a href="tel:041-534-1124">041-534-1124</a> · 이메일 <a href="mailto:candy0486@naver.com?subject=${encodeURIComponent('[사장님사주 프리미엄] 업무자동화 상담 신청')}">candy0486@naver.com</a><br><small>신청할 때 결제번호${ORDER&&ORDER.pid?` <b>${ORDER.pid}</b>`:''}를 알려 주세요.</small></p></div>
-    <div class="perk"><h4>② 소상공인 정책자금·지원사업 안내</h4><p>공식 기관에서 공고를 직접 확인하세요. 신청 자격과 조건은 공고마다 달라요.</p><p>· <a href="https://www.sbiz24.kr" target="_blank" rel="noopener">소상공인24</a> 정책자금·지원사업 통합 신청<br>· <a href="https://www.semas.or.kr" target="_blank" rel="noopener">소상공인시장진흥공단</a> 정책자금·교육·컨설팅<br>· <a href="https://www.bizinfo.go.kr" target="_blank" rel="noopener">기업마당</a> 정부 지원사업 공고 모음</p><p><small>다온파트너스는 자금 신청을 대행하거나 선정을 보장하지 않아요. 어떤 공고가 맞는지 궁금하면 ①과 함께 물어보세요.</small></p></div>`;
+    <div class="perk"><h4>① 업무자동화 상담 무료</h4><p>예약·주문 접수, 고객 문자, 장부 정리처럼 매일 반복하는 일을 자동으로 돌리는 방법을 다온파트너스가 무료로 상담해 드려요. (상담 무료 · 실제 구축은 별도 견적)</p><a class="kakao" href="https://pf.kakao.com/_ZVtsX/chat" target="_blank" rel="noopener" data-kk2 style="margin-top:10px">카카오톡으로 상담 신청하기</a><small style="display:block;text-align:center">첫 메시지에 <b>[사주 프리미엄 · 업무자동화]</b>${ORDER&&ORDER.pid?`와 결제번호 <b>${ORDER.pid}</b>`:''}를 함께 보내 주세요.</small></div>
+    <div class="perk"><h4>② 소상공인 정책자금·지원사업 안내</h4><p>공식 기관에서 공고를 직접 확인하세요. 신청 자격과 조건은 공고마다 달라요.</p><p>· <a href="https://www.sbiz24.kr" target="_blank" rel="noopener">소상공인24</a> 정책자금·지원사업 통합 신청<br>· <a href="https://www.semas.or.kr" target="_blank" rel="noopener">소상공인시장진흥공단</a> 정책자금·교육·컨설팅<br>· <a href="https://www.bizinfo.go.kr" target="_blank" rel="noopener">기업마당</a> 정부 지원사업 공고 모음</p><p><small>다온파트너스는 자금 신청을 대행하거나 선정을 보장하지 않아요. 어떤 공고가 맞는지 궁금하면 ①의 카카오톡 상담에서 함께 물어보세요.</small></p></div>`;
 }
 // 지난 풀이 다시 보기: 서버에 보관된 풀이 글(결제일부터 1년)
 const KN={report:'맞춤 사업운 리포트',ask:'고민 답변',match:'궁합 풀이',month:'월간 리포트'};
