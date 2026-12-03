@@ -48,7 +48,7 @@ const kst=iso=>new Date(new Date(iso).getTime()+9*3600e3).toISOString();
 const dayOf=iso=>kst(iso).slice(0,10);
 const today=kst(new Date().toISOString()).slice(0,10);
 const back=d=>{const t=new Date(today+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10)};
-const PN={basic:'기본',premium:'총괄 사업운·신년사주',upgrade:'업그레이드(차액)'};
+const PN={basic:'기본',premium:'총괄 사업운·신년사주',upgrade:'업그레이드(차액)',family:'가족 추가'};
 const AN={report:'사업운 리포트',ask:'고민 질문',match:'궁합',month:'월간 리포트'},KN={report:'맞춤 사업운 리포트',ask:'고민 답변',match:'궁합 풀이',month:'월간 리포트'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const START={basic:{ask:3,match:1},premium:{ask:5,match:2}};

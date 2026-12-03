@@ -200,6 +200,7 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .payterm{margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.6;text-align:left}.payterm li+li{margin-top:4px}.payterm b{color:var(--ink)}
 .kakao{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 6px;padding:12px;border-radius:12px;background:#FEE500;color:#191919;font-weight:700;font-size:15px;text-decoration:none}.kakao+small{display:block;text-align:center;font-size:12px;color:var(--mute);margin-bottom:14px}
 .rv{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);margin:6px 0 18px}.rv h3{margin:0 0 4px;font-size:16px}.rv .st{display:flex;gap:4px;margin:8px 0}.rv .st button{font-size:28px;line-height:1;background:none;border:0;color:#d9cfc2;cursor:pointer;padding:0 2px}.rv .st button.on{color:#e0a526}.rv select,.rv textarea{width:100%;box-sizing:border-box;margin:4px 0 8px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}.rv textarea{min-height:84px;resize:vertical}.rv .cnt{float:right;font-size:12px;color:var(--mute)}.rv .ok{color:#2e7d4f;font-weight:700}
+.famsw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.famsw .sm{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:inherit;font-size:13.5px;cursor:pointer}.famsw .sm.on{background:#2a1d12;color:#f3d68e;border-color:#2a1d12}.famf input,.famf select{font:inherit}.famf>input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.famf .pf{margin-bottom:8px}
 .rvl{margin:0 0 16px}.rvl h3{font-size:16px;margin:0 0 8px}.rvl .avg{color:#e0a526;font-weight:700}.rvl .it{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin:0 0 8px}.rvl .it .s{color:#e0a526;letter-spacing:1px}.rvl .it p{margin:6px 0 4px;font-size:14.5px;line-height:1.55}.rvl .it small{color:var(--mute);font-size:12px}.rvl .more{width:100%}
 .adminlink{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 12px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .rst{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.rst summary{cursor:pointer;font-size:14.5px}.rst p{font-size:14px;margin:10px 0}
@@ -397,6 +398,11 @@ footer a{color:inherit}
       <h2>2027년 정미년, 사업 흐름</h2>
       <div class="card" id="y27"></div>
       <div class="hook" id="hook_y" hidden></div>
+    </section>
+
+    <section id="go-past">
+      <h2>지난 10년, 맞는지 확인해 보세요</h2>
+      <div class="card" id="past"></div>
     </section>
 
     <section id="go-biz">
@@ -9263,6 +9269,91 @@ function matchText(r,v,g,relType){
   L.push('2027년 월별 점수(0~3, 나/상대): '+g.months.map(x=>`${x.m}월 ${x.a}/${x.b}${x.ch?' 충':''}`).join('; '));
   return L.join('\n');
 }
+// ── 지난 10년 돌아보기: 해마다 들어온 기운(세운)으로 과거를 짚음. 계산만 함(AI 아님). 단정하지 않고 "확인해 보세요"로 씀 ──
+const PTXT={'정재':'꾸준한 수입이 붙고 살림·정산을 챙기게 된 해','편재':'큰돈이 오가거나 판을 벌인 해(투자·확장·새 거래처)','식신':'일거리가 늘고 내 손재주·상품이 통하기 시작한 해','상관':'말·홍보로 이름이 나거나, 윗사람·규정과 부딪힌 해','정관':'자리·직함·계약이 생기고 책임이 커진 해','편관':'압박과 급한 일이 몰려 버텨야 했던 해','정인':'도움이나 문서(계약서·자격증·집문서)가 들어온 해','편인':'방향을 다시 고민하거나 배우며 준비하던 해','비견':'경쟁자·동료가 늘고 내 일을 하고 싶어진 해','겁재':'돈이 나가거나 사람 때문에 손해를 볼 수 있던 해'};
+function pastYears(r){
+  const day=r.P[2][0],me=r.P[2][1],by=parseInt(r.solar,10),out=[];
+  for(let y=2017;y<=2026;y++){
+    if(y-by<17)continue;
+    const e=Solar.fromYmdHms(y,7,1,12,0,0).getLunar().getEightChar();const[ys,yb]=gzOf(e,'getYear');
+    const s1=sipsin(day,ys),s2=sipsin(day,BRM[yb]),ch=chung(yb,me),hp=isHap(yb,me),dyNew=r.yun.some(d=>d.y===y);
+    const w=({'편재':3,'겁재':3,'편관':3,'정인':2,'정관':2,'상관':2})[s1]||1;
+    out.push({y,ys,yb,s1,s2,ch,hp,dyNew,age:y-by+1,w:w+(ch?3:0)+(dyNew?2:0)});
+  }
+  return out;
+}
+function pastLine(x){
+  const extra=[x.ch?'내 일지와 부딪혀 이사·이직·관계 변화처럼 자리가 흔들렸을 수 있어요':'',x.hp?'내 일지와 합이라 좋은 인연이 묶였을 수 있어요':'',x.dyNew?'10년 흐름(대운)이 바뀐 해라 생활의 판이 달라졌을 거예요':''].filter(Boolean);
+  return `<div class="yr"><div><b>${x.y}</b><br><small>${STH[x.ys]}${BRH[x.yb]} · ${x.age}세</small></div><div><span class="tag">${x.s1}</span><p>${PTXT[x.s1]}.${extra.length?' '+extra.join('. ')+'.':''}</p></div></div>`;
+}
+function renderPast(r){
+  const el=$('past');if(!el)return;const Y=pastYears(r);
+  if(!Y.length){el.innerHTML='<p>2017년 이후 성인이 된 해가 없어 지난 10년 풀이는 건너뛰어요.</p>';return}
+  if(isOpen(r)){el.innerHTML=`<p class="note" style="margin-top:0">해마다 들어온 기운으로 짚은 흐름이에요. 맞는지 하나씩 떠올려 보세요. 과거가 맞으면 앞으로의 흐름도 같은 기준으로 읽은 거예요.</p><div class="y5">${Y.map(pastLine).join('')}</div>`;return}
+  const top=[...Y].sort((a,b)=>b.w-a.w||b.y-a.y).slice(0,2).sort((a,b)=>a.y-b.y);
+  el.innerHTML=`<p class="note" style="margin-top:0">사장님 사주에서 <b>가장 크게 움직였을 두 해</b>를 먼저 짚어 볼게요. 맞는지 떠올려 보세요.</p><div class="y5">${top.map(pastLine).join('')}</div>
+    <div class="locks" style="margin-top:10px"><div class="lock"><h3>나머지 ${Y.length-top.length}년 전부</h3><p>돈이 들어온 해 · 나간 해 · 사람 때문에 힘든 해 · 자리를 옮긴 해</p><div class="ln" style="width:88%"></div><div class="ln" style="width:64%"></div></div></div>`;
+}
+// ── 돈 그릇과 새는 구멍: 재성 크기 × 사주 힘(신강약) + 새는 패턴(비겁·상관·편재·인성·충) ──
+function moneyVessel(r){
+  const A=r.A||analyze(r,r.v),g=A.g,n=ss=>A.items.filter(it=>it.ss===ss).length,strong=A.strong.startsWith('강'),weak=A.strong.startsWith('약');
+  let size,sizeTxt;
+  if(g[2]===0){size='숨은 그릇';sizeTxt='돈(재성)이 겉으로 드러나지 않는 사주예요. 돈을 직접 쫓기보다 기술·상품(식상)이나 자격·신용(관성·인성)을 쌓으면 돈이 따라오는 구조예요.'}
+  else if(strong&&g[2]>=2){size='큰 그릇';sizeTxt='돈을 담을 힘(신강)과 돈 기운(재성)이 함께 있어요. 규모를 키워도 감당할 수 있는 편이라, 거래를 늘릴수록 남는 구조예요.'}
+  else if(weak&&g[2]>=2){size='넘치기 쉬운 그릇';sizeTxt='돈 기운은 많은데 담는 힘이 약해요(재다신약). 매출은 보이는데 손에 남는 게 적기 쉬워, 규모보다 회전과 현금 지키기가 먼저예요.'}
+  else if(weak){size='작고 단단한 그릇';sizeTxt='큰판보다 작게 시작해 확실히 남기는 쪽이 맞아요. 고정비를 낮추고 단골 매출로 그릇을 키우세요.'}
+  else{size='알맞은 그릇';sizeTxt='돈 기운과 담는 힘이 비슷해요. 무리한 확장만 피하면 차곡차곡 쌓이는 구조예요.'}
+  const inflow=[];
+  if(g[1]>=1&&g[2]>=1)inflow.push('<b>내 손으로 버는 길</b> 기술·상품·서비스(식상)가 돈(재성)으로 이어지는 구조예요. 대표 상품 하나를 키울수록 매출이 붙어요.');
+  if(g[2]>=1&&g[3]>=1)inflow.push('<b>신용으로 쌓는 길</b> 번 돈이 자리·신용(관성)으로 쌓여요. 정식 계약·법인·인증이 돈을 지켜줘요.');
+  if(n('정재')>=1)inflow.push('<b>꾸준한 돈</b> 정재가 있어 정기 매출·단골·구독형 수입이 잘 맞아요.');
+  if(n('편재')>=1)inflow.push('<b>큰 거래의 돈</b> 편재가 있어 행사·납품·도매 같은 한 번에 큰 거래에서 기회가 와요.');
+  if(g[4]>=2&&g[2]<=1)inflow.push('<b>도움으로 들어오는 돈</b> 인성이 강해 지원사업·정책자금·윗사람 도움이 돈 길이 돼요.');
+  if(!inflow.length)inflow.push('<b>사람을 통한 돈</b> 혼자보다 거래처·소개로 판이 커지는 사주예요. 소개가 들어오는 구조를 먼저 만드세요.');
+  const leaks=[];
+  if(g[0]>=3)leaks.push(['지인·동업으로 새는 돈','나와 같은 힘(비겁)이 많아 돈을 나누거나 빌려주게 되기 쉬워요(군겁쟁재).','돈 빌려주기는 "안 된다"를 원칙으로, 동업은 지분·정산을 문서로.']);
+  else if(n('겁재')>=1)leaks.push(['사람 때문에 새는 돈','겁재가 있어 가까운 사람과 돈이 엮이면 손해 보기 쉬워요.','가족·지인 거래도 계약서와 계좌 이체로 남기세요.']);
+  if(n('상관')>=2)leaks.push(['충동 지출·홍보비','상관이 강해 아이디어가 떠오르면 바로 돈을 쓰는 편이에요.','새 지출은 하루 묵히고, 홍보비는 월 한도를 정하세요.']);
+  if(n('편재')>=2||(g[2]>=3&&weak))leaks.push(['벌인 일에서 새는 돈','돈 기운이 여러 갈래라 관리가 안 되는 곳에서 조금씩 새요.','사업·통장을 용도별로 나누고 매주 한 번 장부를 보세요.']);
+  if(g[4]>=3)leaks.push(['준비만 하다 놓치는 돈','배움·준비(인성)가 많아 결정이 늦어 기회비용이 커요.','준비 기간에 마감일을 박고, 70% 준비되면 시작하세요.']);
+  if(A.rel.some(x=>x.includes('충')))leaks.push(['큰 변동으로 새는 돈','원국에 충이 있어 이전·교체 같은 큰 지출이 갑자기 생기기 쉬워요.','매출의 10%는 비상금 통장에 자동이체로 떼어 두세요.']);
+  if(g[2]===0)leaks.push(['관리 공백','돈 감각보다 일에 몰두하는 편이라 새는 줄 모르고 새요.','자동이체·통장 쪼개기로 시스템이 돈을 지키게 하세요.']);
+  if(!leaks.length)leaks.push(['고정비','큰 구멍은 없어요. 다만 임대료·인건비 같은 고정비가 커지면 그릇이 금방 차요.','고정비는 매출의 40%를 넘기지 마세요.']);
+  return {size,sizeTxt,inflow,leaks:leaks.slice(0,3)};
+}
+function moneyHTML(r){
+  const M=moneyVessel(r);
+  return `<div class="card"><p><span class="tag">돈 그릇: ${M.size}</span></p><p>${M.sizeTxt}</p><h4 style="margin:12px 0 6px">돈이 들어오는 길</h4>${M.inflow.map(x=>`<p>${x}</p>`).join('')}<h4 style="margin:12px 0 6px">새는 구멍과 막는 법</h4><div class="rels">${M.leaks.map(([k,d,f])=>`<div class="b"><b>${k}</b>${d}<br><small>막는 법: ${f}</small></div>`).join('')}</div><p class="note">재성(돈)의 수, 사주의 힘(신강약), 비겁·상관·편재·인성의 많고 적음과 원국의 충으로 판정했어요.</p></div>`;
+}
+// ── 평생 사업 흐름: 10년 대운마다 천간·지지 십신 점수(0~3), 일지와 충이면 1점 뺌 ──
+const DYTXT=['정리·준비할 10년','지킬 10년','키울 10년','확장할 10년'];
+function lifeFlow(r){
+  const day=r.P[2][0],me=r.P[2][1],A=r.A||analyze(r,r.v);
+  return r.yun.filter(d=>d.age+10>=18).map(d=>{const s1=sipsin(day,d.gz[0]),s2=sipsin(day,BRM[d.gz[1]]),t=SCORE[s1]+SCORE[s2];let sc=t>=5?3:t===4?2:t===3?1:0;const ch=chung(d.gz[1],me);if(ch)sc=Math.max(0,sc-1);return {...d,s1,s2,sc,ch,cur:A.cur&&A.cur.y===d.y}}); // 천간+지지 점수 합(0~6) → 5↑ 확장, 4 키움, 3 지킴, 2↓ 정리
+}
+function lifeHTML(r){
+  const L=lifeFlow(r),best=Math.max(...L.map(x=>x.sc)),bi=L.findIndex(x=>x.sc===best);
+  return `<div class="y5">${L.map(x=>`<div class="yr"${x.cur?' style="border-color:#c8322a"':''}><div><b>${x.age}세~</b><br><small>${x.y}년 · ${STH[x.gz[0]]}${BRH[x.gz[1]]}</small></div><div><span class="st">${stars(x.sc)}</span> <b>${DYTXT[x.sc]}</b>${x.cur?' <small><b style="color:#c8322a">지금</b></small>':''}${L.indexOf(x)===bi&&best>=2?' <small><b style="color:#c8322a">전성기</b></small>':''}<div class="ybar"><i style="width:${Math.max(8,x.sc/3*100)}%"></i></div><p>${x.s1}·${x.s2}의 10년. ${YTXT[x.s1].replace(/해([.\s])/,'시기$1')}${x.ch?' <small>(내 일지와 부딪혀 큰 변화가 있는 10년)</small>':''}</p></div></div>`).join('')}</div>`;
+}
+// ── 리포트 PDF 저장: 받은 풀이(서버 보관분) + 계산 결과를 한 문서로 묶어 인쇄 창을 엶(폰은 공유→인쇄→PDF 저장) ──
+async function savePDF(r,btn){
+  const tok=ADMIN||(ORDER&&ORDER.token);btn.disabled=true;btn.textContent='PDF 만드는 중…';
+  let reps=[];if(tok)try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reports',token:tok})})).json();if(j.ok)reps=j.reports||[]}catch(_){}
+  const body=t=>blocks(t.split('\n')),nm=NAME()?NAME()+' 사장님':'사장님',V=r.V||verdict(r),M=moneyVessel(r);
+  const sec=(h,c)=>`<section><h2>${h}</h2>${c}</section>`;
+  const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>사장님사주 리포트 - ${esc(nm)}</title><style>body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#222;line-height:1.65;max-width:720px;margin:0 auto;padding:28px 22px;font-size:11pt}h1{font-size:20pt;margin:0}h2{font-size:14pt;border-bottom:2px solid #c8322a;padding-bottom:4px;margin:28px 0 10px;break-after:avoid}h3{font-size:12pt;margin:16px 0 6px}section{break-inside:auto}.cover{border:2px solid #222;padding:22px;margin-bottom:18px}.tag{display:inline-block;border:1px solid #c8322a;color:#c8322a;border-radius:6px;padding:0 6px;font-size:9.5pt;margin-right:4px}.yr{display:flex;gap:12px;border-bottom:1px solid #eee;padding:6px 0}.yr>div:first-child{min-width:80px}.ybar,.st{display:none}.rels>div{border-left:3px solid #c8322a;padding-left:8px;margin:6px 0}.note,small{color:#666;font-size:9.5pt}.foot{margin-top:30px;font-size:9pt;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{padding:0}}</style></head><body>
+    <div class="cover"><h1>${esc(nm)} 사업운 리포트</h1><p>사장님사주 · daon.io.kr/saju<br>양력 ${r.solar} · ${r.P.map(p=>p?STH[p[0]]+BRH[p[1]]:'').filter(Boolean).join(' ')}<br>만든 날 ${new Date().toLocaleDateString('ko-KR')}</p><p><b>${esc(V.type)}</b><br>${esc(V.typeTxt)}</p></div>
+    ${reps.length?reps.map(x=>sec(`${KN[x.kind]||x.kind}${x.kind==='ask'&&x.q?' · '+esc(x.q):x.kind==='month'?' · '+x.q+'월':x.kind==='match'&&x.q?' · '+esc(x.q):''}`,body(x.body))).join(''):'<p class="note">아직 받은 AI 리포트가 없어요. 사업운 리포트를 받은 뒤 다시 저장하면 함께 담겨요.</p>'}
+    ${sec('돈 그릇과 새는 구멍',`<p><span class="tag">${M.size}</span> ${M.sizeTxt}</p>${M.inflow.map(x=>`<p>${x}</p>`).join('')}<div class="rels">${M.leaks.map(([k,d,f])=>`<div><b>${k}</b> ${d} 막는 법: ${f}</div>`).join('')}</div>`)}
+    ${sec('지난 10년 돌아보기',`<div>${pastYears(r).map(pastLine).join('')}</div>`)}
+    ${sec('평생 사업 흐름 (10년 대운)',lifeHTML(r))}
+    ${sec('2027~2031 5년 사업 흐름',fiveHTML(r))}
+    ${sec('2027년 달마다 매출 흐름',`<div>${monthly(r).map(x=>`<div class="yr"><div><b>${x.m}월</b> ${STH[x.ms]}${BRH[x.mb]}</div><div>${x.ss} · ${MTXT[x.ss]}</div></div>`).join('')}</div>`)}
+    <p class="foot">사주 풀이는 전통 명리 해석을 정리한 참고 자료이며, 투자·법률·세무 판단을 대신하지 않습니다. 다온파트너스 · 사장님사주</p></body></html>`;
+  btn.disabled=false;btn.textContent='리포트 PDF로 저장';
+  const w=window.open('','_blank');if(!w){say('팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요.');return}
+  w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(_){}},600);
+}
 function renderPaid(r){
   const P=$('paid');
   if(!isOpen(r)){
@@ -9284,6 +9375,7 @@ function renderPaid(r){
   P.innerHTML=`<p class="note" id="leftline" style="margin:0 0 12px">${leftText()}</p>
     <div id="savedbox"></div>
     <div id="revbox"></div>
+    <button class="btn ghost" type="button" id="pdf_go" style="width:100%;margin-bottom:14px">리포트 PDF로 저장</button>
     <h3 class="sub" id="go-ai" style="margin-top:0">맞춤 사업운 리포트</h3>
     <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
     <button class="btn" type="button" id="ai_go" style="width:100%">사업운 리포트 받기</button>
@@ -9295,6 +9387,13 @@ function renderPaid(r){
     <h3 class="sub" id="go-month">2027년 달마다 매출 흐름</h3>
     <p class="note" style="margin:0 0 10px">밀어붙일 달: <b>${hi.join(', ')||'뚜렷한 달 없음'}</b>${lo.length?` · 아낄 달: <b>${lo.join(', ')}</b>`:''}. 사주의 달은 절기로 바뀌어서 각 달은 그달 4~8일경 시작해요.</p>
     <div class="mon">${mo.map(x=>`<div class="mrow${x.hi?' hi':''}${x.lo?' lo':''}"><div><b>${x.m}월</b><br><small>${x.y===2028?'2028':''}</small></div><div><span class="st">${stars(x.sc)}</span><br><small>${STH[x.ms]}${BRH[x.mb]} · ${x.ss}</small></div><p>${MTXT[x.ss]}${x.ch?' <small>(내 일지와 부딪히는 달이라 변동이 커요)</small>':''}</p></div>`).join('')}</div>
+
+    <h3 class="sub" id="go-money">돈 그릇과 새는 구멍</h3>
+    ${moneyHTML(r)}
+
+    <h3 class="sub" id="go-life">평생 사업 흐름</h3>
+    <p class="note" style="margin:0 0 10px">10년마다 바뀌는 큰 흐름(대운)을 점수로 봤어요. 언제 키우고 언제 지킬지, 인생 전체의 사업 지도를 보세요.</p>
+    ${lifeHTML(r)}
 
     <h3 class="sub" id="go-5y">2027~2031 5년 사업 흐름</h3>
     <p class="note" style="margin:0 0 10px">해마다 들어오는 기운(세운)이 사장님께 어떤 힘인지 점수로 봤어요. 확장·정리·이전 같은 큰 결정의 해를 고를 때 참고하세요.</p>
@@ -9322,8 +9421,10 @@ function renderPaid(r){
     <p class="err" id="p_err"></p>
     <div id="p_out" style="display:none"></div>
     <div class="card ai" id="p_ai" style="display:none;margin-top:12px"></div>
+    ${famHTML()}
     ${premiumHTML(r)}`;
   bindPremium(r);loadSaved();loadReview();
+  $('pdf_go').addEventListener('click',e=>savePDF(r,e.currentTarget));bindFam();
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
   {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 사업운 리포트 (저장됨)'}}
   $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
@@ -9578,6 +9679,9 @@ function sajuText(r,v){
   L.push('대운: '+r.yun.map(d=>`${d.age}세(${d.y}년~) ${STH[d.gz[0]]}${BRH[d.gz[1]]}(천간 ${sipsin(r.P[2][0],d.gz[0])}, 지지 ${sipsin(r.P[2][0],BRM[d.gz[1]])})`).join(', ')+` / 현재 대운: ${A.cur?STH[A.cur.gz[0]]+BRH[A.cur.gz[1]]:'대운 시작 전'}`);
   const me=r.P[2][1],rels27=[];[['년지',r.P[0][1]],['월지',r.P[1][1]],['일지',me]].forEach(([n,b])=>{if(chung(7,b))rels27.push(`未와 ${n} ${BRH[b]} 충`);if(isHap(7,b))rels27.push(`未와 ${n} ${BRH[b]} 합`)});
   L.push(`2027년 세운 丁未: 천간 丁=${sipsin(r.P[2][0],3)}, 지지 未=${sipsin(r.P[2][0],BRM[7])}${rels27.length?', '+rels27.join(', '):''}`);
+  L.push('지난 10년 해별(세운): '+(pastYears(r).map(x=>`${x.y}년 ${STH[x.ys]}${BRH[x.yb]} ${x.s1}·${x.s2}${x.ch?' 일지충':''}${x.hp?' 일지합':''}${x.dyNew?' 대운교체':''}`).join('; ')||'해당 없음'));
+  {const M=moneyVessel(r);L.push(`[돈 그릇 판정] ${M.size} / 들어오는 길: ${M.inflow.map(x=>(x.match(/<b>(.*?)<\/b>/)||[,''])[1]).join(', ')} / 새는 구멍: ${M.leaks.map(x=>x[0]).join(', ')}`)}
+  L.push('대운별 점수(0~3): '+lifeFlow(r).map(x=>`${x.age}세 ${STH[x.gz[0]]}${BRH[x.gz[1]]} ${x.sc}점`).join('; '));
   L.push('2027~2031년 해별(세운, 점수 0~3): '+fiveYears(r).map(x=>`${x.y}년 ${STH[x.ys]}${BRH[x.yb]} ${x.s1}·${x.s2} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
   L.push('2027년 월별(절기 기준, 점수 0~3): '+monthly(r).map(x=>`${x.m}월 ${STH[x.ms]}${BRH[x.mb]} ${x.ss} ${x.sc}점${x.ch?' 일지충':''}`).join('; '));
   return L.join('\n');
@@ -9652,8 +9756,8 @@ async function runAI(r,v,mode,q,out,btn,text){
 
 function buildNav(){
   const preview=lastR&&isOpen(lastR);
-  const L=[['top','처음으로'],['go-sum','요약'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027'],['go-biz','업종'],['go-ad','홍보'],['go-tip','비책']];
-  if(preview)L.push(['go-ai','리포트'],['go-month','월별'],['go-5y','5년'],['go-days','좋은 날'],['go-match','궁합']);
+  const L=[['top','처음으로'],['go-sum','요약'],['go-board','명식'],['go-struct','구조'],['go-me','체질'],['go-2027','2027'],['go-past','지난 10년'],['go-biz','업종'],['go-ad','홍보'],['go-tip','비책']];
+  if(preview&&$('go-fam'))L.push(['go-fam','가족']);if(preview)L.push(['go-ai','리포트'],['go-month','월별'],['go-money','돈 그릇'],['go-life','평생'],['go-5y','5년'],['go-days','좋은 날'],['go-match','궁합']);
   if(preview&&isPremium(lastR))L.push(['go-cal','장사달력'],['go-mrep','월간'],['go-perk','혜택']);else L.push(['go-paid','상세 리포트']);
   $('qin').innerHTML=L.map(([id,t])=>`<a href="#${id==='top'?'':id}" data-go="${id}"${id==='top'?' class="home"':''}>${t}</a>`).join('');
   $('qnav').hidden=false;
@@ -9690,7 +9794,7 @@ $('f').addEventListener('submit',e=>{
   if(bad){$('err').textContent=bad;return}
   try{
     if(v.cal==='solar'){const t=new Date(Date.UTC(v.y,v.m-1,v.d));if(t.getUTCMonth()!==v.m-1)throw new Error('그 달에는 그 날짜가 없어요.')}
-    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderTip(r);renderBiz(r);renderAd(r);renderSummary(r);renderHooks(r);renderPaid(r);buildNav();
+    const r=calc(v);r.yunBase=parseInt(r.solar,10);$('err').textContent='';lastR=r;r.v=v;render(v,r);renderStruct(r,v);renderTip(r);renderPast(r);renderBiz(r);renderAd(r);renderSummary(r);renderHooks(r);renderPaid(r);buildNav();
   }catch(x){$('err').textContent=x&&x.message&&/[가-힣]/.test(x.message)?x.message:'날짜를 다시 확인해주세요. 음력이라면 그 달에 그 날짜가 있는지, 윤달인지 확인해주세요.'}
 });
 
@@ -9709,43 +9813,79 @@ const ADMIN=SS('saju_admin_v1');
 const STAT_URL='https://daymxrkzzxrhoyauddes.supabase.co/functions/v1/saju-stat';
 function hit(ev){if(ADMIN||location.hash==='#preview'||!/^https:/.test(location.protocol+'//'))return;try{fetch(STAT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'hit',ev}),keepalive:true}).catch(()=>{})}catch(_){}}
 hit('view');
-const sameV=(a,b)=>a&&b&&['cal','y','m','d','hh','mi','g','leap','notime'].every(k=>String(a[k])===String(b[k]));
+const sameV=(a,b)=>a&&b&&['cal','y','m','d','g','notime'].every(k=>String(!!a[k]===a[k]?+a[k]:a[k])===String(!!b[k]===b[k]?+b[k]:b[k]))&&!!a.leap===!!b.leap&&(!!a.notime||(+a.hh===+b.hh&&+(a.mi||0)===+(b.mi||0))); // 시간 모름이면 시·분은 비교 안 함
 function isOpen(r){if(ORDER&&ORDER.trial&&!ORDER.v){ORDER.v=r.v;LSset('saju_order_v1',ORDER)}return !!ADMIN||location.hash==='#preview'||(ORDER&&sameV(ORDER.v,r.v))}
-function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. 상세 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}${ORDER.trial?'<b>체험단</b> · ':''}남은 이용 횟수: 사업운 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
+function leftText(){if(ADMIN)return '<b>관리자 보기</b> · 결제 없이 결제 후 화면 전체를 보는 중이에요. (이 창에서만 적용 · 창을 닫으면 손님 화면으로 돌아가요)';if(!ORDER||!ORDER.left)return location.hash==='#preview'?'미리보기 화면이에요. 상세 풀이는 결제 후 이용할 수 있어요.':'';const L=ORDER.left;return `${ORDER.family?`<b>가족 사주 · ${esc(NAME()||'가족')}</b> · `:''}${ORDER.product==='premium'?'<b>프리미엄</b> · ':''}${ORDER.trial?'<b>체험단</b> · ':''}남은 이용 횟수: 사업운 리포트 ${L.report}회 · 고민 질문 ${L.ask}회 · 궁합 풀이 ${L.match}회${ORDER.test?' <b>(테스트 결제)</b>':''}`}
 async function refreshLeft(){if(!ORDER)return;try{const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status',token:ORDER.token})});const j=await res.json();if(j.ok){ORDER.left=j.left;if(j.product)ORDER.product=j.product;if(j.left&&j.left.amount)ORDER.amount=j.left.amount;LSset('saju_order_v1',ORDER)}}catch(_){}const el=$('leftline');if(el)el.innerHTML=leftText()}
 function say(m){const t=$('toast');t.textContent=m;t.style.display='block'}
 function fillForm(v){$('y').value=v.y;$('m').value=v.m;$('d').value=v.d;$('hh').value=v.notime?'':v.hh;$('mm').value=v.notime?'':v.mi;$('g').value=String(v.g);cl.checked=v.cal==='lunar';cs.checked=!cl.checked;$('leapw').hidden=!cl.checked;$('leap').checked=!!v.leap;$('notime').checked=!!v.notime;$('hh').disabled=$('mm').disabled=!!v.notime}
 function showFor(v){fillForm(v);$('f').requestSubmit?$('f').requestSubmit():$('f').dispatchEvent(new Event('submit',{cancelable:true}))}
+// ── 가족 사업운 추가(4,900원): 결제한 이용권(base)으로 가족 1명 상세 리포트를 추가. 이 기기에서 내 사주 ↔ 가족 사주를 오가며 봄 ──
+const FAM_PRICE=4900;
+const BOOK=()=>LS('saju_book_v1')||{main:null,fams:[]};
+function famHTML(){
+  const b=BOOK(),cur=ORDER&&ORDER.family;
+  const sw=(b.main||b.fams.length)?`<div class="famsw">${b.main?`<button type="button" class="sm${!cur?' on':''}" data-sw="main">${esc(b.main.name||'내 사주')}</button>`:''}${b.fams.map((f,i)=>`<button type="button" class="sm${cur&&ORDER.token===f.order.token?' on':''}" data-sw="${i}">${esc(f.name)} (가족)</button>`).join('')}</div>`:'';
+  if(cur)return `<h3 class="sub" id="go-fam">가족 사주 보는 중</h3><p class="note" style="margin:0 0 8px">지금은 <b>${esc(NAME()||'가족')}</b>님 사주예요. 아래에서 내 사주로 돌아갈 수 있어요.</p>${sw}`;
+  if(ADMIN||!ORDER||ORDER.trial||!['basic','premium'].includes(ORDER.product))return sw?`<h3 class="sub" id="go-fam">가족 사주</h3>${sw}`:'';
+  return `<h3 class="sub" id="go-fam">같이 장사하는 가족 사업운 추가</h3>
+    <p class="note" style="margin:0 0 10px">배우자·부모·자녀처럼 함께 일하는 가족 1명의 상세 리포트를 <b>${FAM_PRICE.toLocaleString('ko-KR')}원</b>에 추가해요. 사업운 리포트 1회 · 고민 질문 1회 · 2027 달력 · 5년 흐름 · 비책 전체가 열려요.</p>${sw}
+    <div class="famf"><input id="f_nm" maxlength="10" placeholder="가족 이름 (예: 홍길동)">
+    <div class="pf"><select id="f_cal" aria-label="달력"><option value="solar">양력</option><option value="lunar">음력</option></select><input id="f_y" inputmode="numeric" placeholder="1980" maxlength="4" aria-label="태어난 해"><input id="f_m" inputmode="numeric" placeholder="3" maxlength="2" aria-label="월"><input id="f_d" inputmode="numeric" placeholder="21" maxlength="2" aria-label="일"></div>
+    <div class="pf" style="grid-template-columns:repeat(3,minmax(0,1fr))"><input id="f_hh" inputmode="numeric" placeholder="시(모르면 비움)" maxlength="2" aria-label="시"><input id="f_mi" inputmode="numeric" placeholder="분" maxlength="2" aria-label="분"><select id="f_g" aria-label="성별"><option value="1">남</option><option value="0">여</option></select></div>
+    <label class="chk"><input type="checkbox" id="f_ok"> <span>가족의 이름·생년월일을 풀이와 다시 열기에 쓰는 데 동의하며, 가족에게 알렸어요. (결제일부터 1년 보관)</span></label>
+    <p class="err" id="f_err" role="alert"></p><button class="btn" type="button" id="f_go" style="width:100%">가족 사업운 열기 · ${FAM_PRICE.toLocaleString('ko-KR')}원</button></div>`;
+}
+function bindFam(){
+  document.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>{const B=BOOK(),k=b.dataset.sw,e=k==='main'?B.main:B.fams[+k];if(!e)return;ORDER=e.order;LSset('saju_order_v1',ORDER);LSset('saju_name_v1',e.name||null);$('nm').value=e.name||'';showFor(ORDER.v);setTimeout(()=>goTo('go-paid'),300)}));
+  const go=$('f_go');if(!go)return;
+  go.addEventListener('click',()=>{
+    const n=id=>parseInt($(id).value,10),nm=$('f_nm').value.replace(/[<>{}\[\]"'`\\]/g,'').trim().slice(0,10),hh=$('f_hh').value.trim();
+    const v={cal:$('f_cal').value,y:n('f_y'),m:n('f_m'),d:n('f_d'),hh:hh===''?0:n('f_hh'),mi:hh===''?0:(n('f_mi')||0),notime:hh==='',g:+$('f_g').value,leap:false},e=$('f_err');
+    if(!nm){e.textContent='가족 이름을 넣어 주세요.';return}
+    if(!(v.y>=1920&&v.y<=2025&&v.m>=1&&v.m<=12&&v.d>=1&&v.d<=31)||(!v.notime&&!(v.hh>=0&&v.hh<=23))){e.textContent='생년월일·시간을 다시 확인해 주세요.';return}
+    try{calc(v)}catch(_){e.textContent='날짜를 다시 확인해 주세요. 음력이라면 그 달에 그 날짜가 있는지 확인해 주세요.';return}
+    if(!$('f_ok').checked){e.textContent='동의에 체크해 주세요.';return}
+    e.textContent='';startPay('family',{v,name:nm});
+  });
+}
+function afterFamily(j,fam,pid){
+  const B=BOOK();if(!B.main&&ORDER&&!ORDER.family)B.main={order:ORDER,name:NAME()};
+  const o={token:j.token,v:fam.v,left:j.left,test:j.test,pid,product:'family',family:true,amount:FAM_PRICE};
+  B.fams=B.fams.filter(f=>f.order.token!==o.token);B.fams.push({order:o,name:fam.name});LSset('saju_book_v1',B);
+  ORDER=o;LSset('saju_order_v1',ORDER);LSset('saju_name_v1',fam.name);$('nm').value=fam.name;showFor(fam.v);setTimeout(()=>goTo('go-paid'),300);
+}
 async function confirmPay(pid,v,product,base,buyer){
   product=product||'basic';say('결제를 확인하고 있어요…');
   try{
     const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'confirm',paymentId:pid,product,base,buyer})});
     const j=await res.json().catch(()=>({}));
     if(!j.ok){say((j.message||'결제를 확인하지 못했어요.')+' 결제번호: '+pid);return}
+    if(product==='family'){LSset('saju_pending_v1',null);say('가족 사업운이 열렸어요.');afterFamily(j,{v,name:buyer&&buyer.name},pid);return}
     ORDER={token:j.token,v,left:j.left,test:j.test,pid:product==='upgrade'&&ORDER?ORDER.pid:pid,product:j.product||(product==='upgrade'?'premium':product),amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);LSset('saju_pending_v1',null);
     if(lastR&&sameV(lastR.v,v)){renderTip(lastR);renderBiz(lastR);renderAd(lastR);renderSummary(lastR);renderHooks(lastR);renderPaid(lastR);buildNav()}else showFor(v);
     setTimeout(()=>goTo(product==='basic'?'go-paid':'go-cal'),200);
   }catch(_){say('인터넷 연결을 확인하고 다시 시도해 주세요. 결제번호: '+pid)}
 }
 // 상품: basic(기본, 신년맞이가) · premium(19,900원) · upgrade(기본 → 프리미엄 차액). 금액은 서버(saju-pay)가 다시 확인함
-async function startPay(product){
+async function startPay(product,fam){
   if(!lastR){goTo('top');return}
   if(!window.PortOne){say('결제창을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
   const ph=($('b_ph')?$('b_ph').value:'').replace(/\D/g,''),okc=$('b_ok')&&$('b_ok').checked;
-  if(product!=='upgrade'){
+  if(product!=='upgrade'&&product!=='family'){
     if(!NAME()){say('맨 위 이름 칸에 이름을 넣고 "내 사업운 보기"를 다시 눌러 주세요. 다시 열기에 필요해요.');goTo('top');setTimeout(()=>$('nm').focus(),400);return}
     if(!/^01[016789]\d{7,8}$/.test(ph)){say('휴대폰 번호를 정확히 넣어 주세요. (예: 01012345678)');$('b_ph').focus();return}
     if(!okc){say('[필수] 개인정보 수집·이용에 동의해 주세요.');$('b_ok').focus();return}
   }
-  const buyer=okc&&/^01[016789]\d{7,8}$/.test(ph)?{consent:true,phone:ph,name:NAME(),v:lastR.v}:undefined;
-  const base=product==='upgrade'&&ORDER?ORDER.token:undefined;hit(product==='premium'?'buy_premium':product==='upgrade'?'buy_up':'buy_basic');
-  const amount=product==='premium'?PREMIUM_PRICE:product==='upgrade'?PREMIUM_PRICE-(ORDER&&(ORDER.amount||(ORDER.left&&ORDER.left.amount))||0):curPrice();
+  const buyer=product==='family'?{consent:true,name:fam.name,v:fam.v}:okc&&/^01[016789]\d{7,8}$/.test(ph)?{consent:true,phone:ph,name:NAME(),v:lastR.v}:undefined;
+  const base=(product==='upgrade'||product==='family')&&ORDER?ORDER.token:undefined;hit(product==='premium'?'buy_premium':product==='upgrade'?'buy_up':'buy_basic');
+  const amount=product==='family'?FAM_PRICE:product==='premium'?PREMIUM_PRICE:product==='upgrade'?PREMIUM_PRICE-(ORDER&&(ORDER.amount||(ORDER.left&&ORDER.left.amount))||0):curPrice();
   if(product==='upgrade'&&(!base||!(amount>0&&amount<PREMIUM_PRICE))){say('이용권 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.');return}
-  const name=product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 총괄 사업운·신년사주':'사장님사주 총괄 사업운·신년사주 업그레이드';
+  const name=product==='family'?'사장님사주 가족 사업운 추가':product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 총괄 사업운·신년사주':'사장님사주 총괄 사업운·신년사주 업그레이드';
   const rnd=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now()).replace(/-/g,'').slice(0,12);
-  const pid=('saju-'+Date.now().toString(36)+'-'+rnd).toLowerCase(),v=lastR.v;
+  const pid=('saju-'+Date.now().toString(36)+'-'+rnd).toLowerCase(),v=product==='family'?fam.v:lastR.v;
   LSset('saju_pending_v1',{pid,v,product,base,buyer});
-  const btns=['buy','buyp','buyup'].map(id=>$(id)).filter(Boolean);btns.forEach(b=>b.disabled=true);
+  const btns=['buy','buyp','buyup','f_go'].map(id=>$(id)).filter(Boolean);btns.forEach(b=>b.disabled=true);
   try{
     const resp=await PortOne.requestPayment({storeId:STORE_ID,channelKey:CHANNEL_KEY,paymentId:pid,orderName:name,totalAmount:amount,currency:'CURRENCY_KRW',payMethod:'CARD',redirectUrl:location.origin+location.pathname});
     if(!resp||resp.code){say(resp&&resp.message?resp.message:'결제가 취소됐어요.');return}
@@ -9773,7 +9913,7 @@ $('again').addEventListener('click',()=>goTo('top'));
 function restoreFrom(j){
   if(!j.v&&j.trial){ORDER={token:j.token,v:null,trial:true,left:j.left,test:j.test,pid:j.pid,product:j.product,amount:0};LSset('saju_order_v1',ORDER);$('rst').open=false;goTo('top');say('체험 이용권이 적용됐어요. 생년월일을 넣고 "내 사업운 보기"를 눌러 주세요. (처음 넣은 생년월일로 고정돼요)');return}
   if(!j.v){say('결제 정보는 찾았지만 생년월일 기록이 없어요. 맨 아래 카카오톡 문의로 알려 주세요.');return}
-  ORDER={token:j.token,v:j.v,left:j.left,test:j.test,pid:j.pid,product:j.product,amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);
+  ORDER={token:j.token,v:j.v,left:j.left,test:j.test,pid:j.pid,product:j.product,family:j.product==='family',amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);
   if(j.name){LSset('saju_name_v1',j.name);$('nm').value=j.name}
   $('rst').open=false;showFor(j.v);setTimeout(()=>goTo('go-paid'),300);
 }
