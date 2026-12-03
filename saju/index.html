@@ -199,6 +199,10 @@ footer{margin-top:48px;font-size:12px;line-height:1.6;color:var(--mute);border-t
 .hinc{margin:12px 0 0;max-width:560px;font-size:14px;line-height:1.65;color:#e9dcc2}.hinc b{display:block;color:#f3d68e;font-size:14.5px}.hinc small{color:#cbb88f;font-size:12.5px}
 .payterm{margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.6;text-align:left}.payterm li+li{margin-top:4px}.payterm b{color:var(--ink)}
 .adminlink{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 12px;border-radius:999px;background:#2a1d12;color:#f3d68e;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.rst{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.rst summary{cursor:pointer;font-size:14.5px}.rst p{font-size:14px;margin:10px 0}
+.buyer{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:0 0 12px}.buyer .bt{margin:0 0 8px;font-weight:700;font-size:14.5px}.buyer label{display:block;margin-bottom:8px}.buyer small{display:block;font-size:12.5px;color:var(--mute);line-height:1.55}
+.buyer .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.buyer .chk input{width:auto;height:auto;margin-top:4px}
+.saved details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:var(--card)}.saved summary{cursor:pointer;font-weight:700;font-size:14.5px}.saved summary small{font-weight:400;color:var(--mute)}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px;text-align:left}
 .plan{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:var(--card);display:flex;flex-direction:column}
 .plan h4{margin:0;font:800 18px "Nanum Myeongjo",serif}.plan .pp{margin:4px 0 10px;font-size:15px;color:var(--mute)}.plan .pp b{font-size:22px;color:var(--ink)}
@@ -346,6 +350,15 @@ footer a{color:inherit}
     <p class="err" id="err" role="alert"></p>
     <button class="btn" type="submit">내 사업운 보기</button>
   </form>
+  <details class="rst" id="rst">
+    <summary>이미 결제하셨나요? <b>다른 기기에서 다시 열기</b></summary>
+    <p>결제할 때 넣은 <b>휴대폰 번호 · 이름 · 생년월일</b>이 모두 맞으면 결제한 리포트를 다시 열어 드려요.</p>
+    <div class="row"><label>휴대폰 번호<input id="r_ph" inputmode="numeric" maxlength="13" placeholder="01012345678"></label><label>이름<input id="r_nm" maxlength="10" placeholder="홍길동"></label></div>
+    <div class="row"><label>태어난 해<input id="r_y" inputmode="numeric" maxlength="4" placeholder="1978"></label><label>월<input id="r_m" inputmode="numeric" maxlength="2" placeholder="6"></label><label>일<input id="r_d" inputmode="numeric" maxlength="2" placeholder="15"></label></div>
+    <p class="err" id="r_err" role="alert"></p>
+    <button class="btn ghost" type="button" id="r_go" style="width:100%">결제한 리포트 다시 열기</button>
+    <p class="note" style="margin-top:8px">생년월일은 결제할 때와 같은 달력(양력·음력) 기준으로 넣어 주세요. 찾지 못하면 하단 연락처로 문의해 주세요.</p>
+  </details>
 
   <div id="out" aria-live="polite">
     <section id="go-sum" style="margin-top:28px">
@@ -411,6 +424,12 @@ footer a{color:inherit}
       <div id="paid"></div>
       <div class="cta">
         <p class="promo" id="promo" hidden></p>
+        <div class="buyer" id="buyer">
+          <p class="bt">결제 전에 한 가지만 · 다시 열기용 정보</p>
+          <label>휴대폰 번호<input id="b_ph" inputmode="numeric" maxlength="13" placeholder="01012345678" autocomplete="tel"></label>
+          <label class="chk"><input type="checkbox" id="b_ok"> <span><b>[필수]</b> 다시 열기를 위한 개인정보 수집·이용 동의</span></label>
+          <small>위에서 넣은 <b>이름·생년월일</b>과 <b>휴대폰 번호</b>, 받은 풀이 글을 <b>결제일부터 1년</b> 보관해요. 기기를 바꾸거나 기록이 지워져도 이 정보로 다시 열 수 있고, 1년이 지나면 자동으로 지워져요. 동의하지 않으면 결제할 수 없어요. <a href="privacy.html" target="_blank">개인정보처리방침</a></small>
+        </div>
         <div class="plans" id="plans">
           <div class="plan">
             <h4>기본</h4><p class="pp" id="pp_basic"></p>
@@ -9248,15 +9267,16 @@ function renderPaid(r){
       <div class="lock"><h3>사장님만의 비책 전체</h3><p>행운의 색·방향·숫자, 맞는 업종, 바로 할 실천과 덜어낼 버릇</p><div class="ln" style="width:80%"></div><div class="ln" style="width:58%"></div></div>
       <div class="lock"><h3>개업·계약하기 좋은 날</h3><p>원하는 달을 고르면 그 달에서 3곳 골라드려요</p><div class="ln" style="width:78%"></div><div class="ln" style="width:66%"></div></div></div>`;
     $('pp_basic').innerHTML=promoOn()?`<b>${PROMO_PRICE.toLocaleString('ko-KR')}원</b> <small>신년맞이 · 이후 9,900원</small>`:`<b>${WON()}</b>`;
-    $('buy').textContent='기본 열기 · '+WON();$('plans').style.display='';$('buyinc').style.display='';
+    $('buy').textContent='기본 열기 · '+WON();$('plans').style.display='';$('buyer').style.display='';$('buyinc').style.display='';
     const pr=$('promo');pr.innerHTML=promoLine();pr.hidden=!promoOn();return;
   }
-  $('t3').textContent='상세 리포트';$('promo').hidden=true;$('plans').style.display='none';$('buyinc').style.display='none';$('toast').style.display='none';
+  $('t3').textContent='상세 리포트';$('promo').hidden=true;$('plans').style.display='none';$('buyer').style.display='none';$('buyinc').style.display='none';$('toast').style.display='none';
   const mo=monthly(r);
   const hi=mo.filter(x=>x.hi).map(x=>`${x.m}월`),lo=mo.filter(x=>x.lo).map(x=>`${x.m}월`);
   const now=new Date(),opts=[];for(let i=0;i<12;i++){const t=new Date(now.getFullYear(),now.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()+1])}
   const def=opts[1];
   P.innerHTML=`<p class="note" id="leftline" style="margin:0 0 12px">${leftText()}</p>
+    <div id="savedbox"></div>
     <h3 class="sub" id="go-ai" style="margin-top:0">맞춤 사업운 리포트</h3>
     <p class="note" style="margin:0 0 10px">위에서 계산한 여덟 글자·대운·2027년 흐름을 엮어 사장님만의 리포트를 써요. 1~2분 걸려요.</p>
     <button class="btn" type="button" id="ai_go" style="width:100%">사업운 리포트 받기</button>
@@ -9296,7 +9316,7 @@ function renderPaid(r){
     <div id="p_out" style="display:none"></div>
     <div class="card ai" id="p_ai" style="display:none;margin-top:12px"></div>
     ${premiumHTML(r)}`;
-  bindPremium(r);
+  bindPremium(r);loadSaved();
   $('ai_go').addEventListener('click',e=>runAI(r,r.v,'report','',$('ai_out'),e.currentTarget));
   {const sv=LS(aiKey('report','',sajuText(r,r.v)));if(sv&&sv.t){showAI($('ai_out'),sv.t,'report');$('ai_go').textContent='받은 사업운 리포트 (저장됨)'}}
   $('q_go').addEventListener('click',e=>{const q=$('q_in').value.trim();if(q.length<4){$('q_out').style.display='block';$('q_out').innerHTML='<p class="err">고민을 조금 더 적어 주세요.</p>';return}runAI(r,r.v,'ask',q,$('q_out'),e.currentTarget)});
@@ -9367,6 +9387,17 @@ function premiumHTML(r){
     <div class="perk"><h4>① 업무자동화 상담 무료</h4><p>예약·주문 접수, 고객 문자, 장부 정리처럼 매일 반복하는 일을 자동으로 돌리는 방법을 다온파트너스가 무료로 상담해 드려요. (상담 무료 · 실제 구축은 별도 견적)</p><p>신청: 전화 <a href="tel:041-534-1124">041-534-1124</a> · 이메일 <a href="mailto:candy0486@naver.com?subject=${encodeURIComponent('[사장님사주 프리미엄] 업무자동화 상담 신청')}">candy0486@naver.com</a><br><small>신청할 때 결제번호${ORDER&&ORDER.pid?` <b>${ORDER.pid}</b>`:''}를 알려 주세요.</small></p></div>
     <div class="perk"><h4>② 소상공인 정책자금·지원사업 안내</h4><p>공식 기관에서 공고를 직접 확인하세요. 신청 자격과 조건은 공고마다 달라요.</p><p>· <a href="https://www.sbiz24.kr" target="_blank" rel="noopener">소상공인24</a> 정책자금·지원사업 통합 신청<br>· <a href="https://www.semas.or.kr" target="_blank" rel="noopener">소상공인시장진흥공단</a> 정책자금·교육·컨설팅<br>· <a href="https://www.bizinfo.go.kr" target="_blank" rel="noopener">기업마당</a> 정부 지원사업 공고 모음</p><p><small>다온파트너스는 자금 신청을 대행하거나 선정을 보장하지 않아요. 어떤 공고가 맞는지 궁금하면 ①과 함께 물어보세요.</small></p></div>`;
 }
+// 지난 풀이 다시 보기: 서버에 보관된 풀이 글(결제일부터 1년)
+const KN={report:'맞춤 사업운 리포트',ask:'고민 답변',match:'궁합 풀이',month:'월간 리포트'};
+async function loadSaved(){
+  const box=$('savedbox');if(!box||!ORDER||!ORDER.token||ADMIN)return;
+  try{
+    const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reports',token:ORDER.token})});
+    const j=await res.json();if(!j.ok||!j.reports||!j.reports.length){box.innerHTML='';return}
+    box.innerHTML=`<h3 class="sub" id="go-saved" style="margin-top:0">지난 풀이 다시 보기 <small style="font-weight:400;color:var(--mute)">${j.reports.length}건 · 결제일부터 1년 보관</small></h3><div class="saved">${j.reports.map((x,i)=>`<details data-i="${i}"><summary>${KN[x.kind]||x.kind}${x.kind==='ask'&&x.q?` · ${esc(x.q).slice(0,30)}`:x.kind==='month'?` · ${x.q}월`:x.kind==='match'&&x.q?` · ${esc(x.q)}`:''} <small>${new Date(x.created_at).toLocaleDateString('ko-KR')}</small></summary><div class="card ai" style="margin-top:8px"></div></details>`).join('')}</div>`;
+    box.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const x=j.reports[+d.dataset.i],c=d.querySelector('.card');if(d.open&&!c.innerHTML)c.innerHTML=renderAI(x.body,true,x.kind==='ask'?'ask':'report')}));
+  }catch(_){}
+}
 function bindPremium(r){
   const up=$('buyup');if(up)up.addEventListener('click',()=>startPay('upgrade'));
   if(!isPremium(r))return;
@@ -9380,7 +9411,7 @@ function bindPremium(r){
 }
 
 let lastR=null;
-window.addEventListener('hashchange',()=>{if(/^#admin=/.test(location.hash)){location.reload();return} // 열려 있는 화면에 관리자 링크를 붙여 넣은 경우
+window.addEventListener('hashchange',()=>{if(/^#(admin|open)=/.test(location.hash)){location.reload();return} // 열려 있는 화면에 관리자 링크를 붙여 넣은 경우
   if(lastR){renderPaid(lastR);buildNav()}});
 
 const GRP=['비겁','식상','재성','관성','인성'],GRPN=['나와 같은 힘(비겁)','표현·생산(식상)','돈·거래(재성)','규율·책임(관성)','배움·도움(인성)'];
@@ -9601,7 +9632,7 @@ async function runAI(r,v,mode,q,out,btn,text){
     const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,q,token:ADMIN||(ORDER?ORDER.token:''),saju:{text:T}})});
     if(!res.ok||!res.body){let m='풀이를 불러오지 못했어요.',c='';try{const j=await res.json();m=j.message||m;c=j.code||''}catch(_){}
       const up=c==='used'&&mode!=='month'&&ORDER&&ORDER.product==='basic'&&sameV(ORDER.v,r.v);
-      out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}</p>${up?`<button class="btn gold" type="button" data-up="1" style="width:100%;margin-top:8px">총괄 사업운·신년사주로 질문 5회·궁합 2회 받기</button>`:''}`;
+      out.innerHTML=`<p class="err">${m.replace(/[<>&]/g,'')}${c==='used'&&$('go-saved')?' 받은 풀이는 위 "지난 풀이 다시 보기"에서 볼 수 있어요.':''}</p>${up?`<button class="btn gold" type="button" data-up="1" style="width:100%;margin-top:8px">총괄 사업운·신년사주로 질문 5회·궁합 2회 받기</button>`:''}`;
       const ub=out.querySelector('[data-up]');if(ub)ub.addEventListener('click',()=>goTo('go-cal'));return}
     const rd=res.body.getReader(),dc=new TextDecoder();let t='';
     for(;;){const{value,done}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});out.innerHTML=renderAI(t,false,mode);const ps=out.querySelectorAll('p,li,.key,.qh');const last=ps[ps.length-1];if(last)last.classList.add('cur')}
@@ -9678,10 +9709,10 @@ async function refreshLeft(){if(!ORDER)return;try{const res=await fetch(PAY_URL,
 function say(m){const t=$('toast');t.textContent=m;t.style.display='block'}
 function fillForm(v){$('y').value=v.y;$('m').value=v.m;$('d').value=v.d;$('hh').value=v.notime?'':v.hh;$('mm').value=v.notime?'':v.mi;$('g').value=String(v.g);cl.checked=v.cal==='lunar';cs.checked=!cl.checked;$('leapw').hidden=!cl.checked;$('leap').checked=!!v.leap;$('notime').checked=!!v.notime;$('hh').disabled=$('mm').disabled=!!v.notime}
 function showFor(v){fillForm(v);$('f').requestSubmit?$('f').requestSubmit():$('f').dispatchEvent(new Event('submit',{cancelable:true}))}
-async function confirmPay(pid,v,product,base){
+async function confirmPay(pid,v,product,base,buyer){
   product=product||'basic';say('결제를 확인하고 있어요…');
   try{
-    const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'confirm',paymentId:pid,product,base})});
+    const res=await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'confirm',paymentId:pid,product,base,buyer})});
     const j=await res.json().catch(()=>({}));
     if(!j.ok){say((j.message||'결제를 확인하지 못했어요.')+' 결제번호: '+pid);return}
     ORDER={token:j.token,v,left:j.left,test:j.test,pid:product==='upgrade'&&ORDER?ORDER.pid:pid,product:j.product||(product==='upgrade'?'premium':product),amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);LSset('saju_pending_v1',null);
@@ -9693,18 +9724,25 @@ async function confirmPay(pid,v,product,base){
 async function startPay(product){
   if(!lastR){goTo('top');return}
   if(!window.PortOne){say('결제창을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
+  const ph=($('b_ph')?$('b_ph').value:'').replace(/\D/g,''),okc=$('b_ok')&&$('b_ok').checked;
+  if(product!=='upgrade'){
+    if(!NAME()){say('맨 위 이름 칸에 이름을 넣고 "내 사업운 보기"를 다시 눌러 주세요. 다시 열기에 필요해요.');goTo('top');setTimeout(()=>$('nm').focus(),400);return}
+    if(!/^01[016789]\d{7,8}$/.test(ph)){say('휴대폰 번호를 정확히 넣어 주세요. (예: 01012345678)');$('b_ph').focus();return}
+    if(!okc){say('[필수] 개인정보 수집·이용에 동의해 주세요.');$('b_ok').focus();return}
+  }
+  const buyer=okc&&/^01[016789]\d{7,8}$/.test(ph)?{consent:true,phone:ph,name:NAME(),v:lastR.v}:undefined;
   const base=product==='upgrade'&&ORDER?ORDER.token:undefined;hit(product==='premium'?'buy_premium':product==='upgrade'?'buy_up':'buy_basic');
   const amount=product==='premium'?PREMIUM_PRICE:product==='upgrade'?PREMIUM_PRICE-(ORDER&&(ORDER.amount||(ORDER.left&&ORDER.left.amount))||0):curPrice();
   if(product==='upgrade'&&(!base||!(amount>0&&amount<PREMIUM_PRICE))){say('이용권 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.');return}
   const name=product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 총괄 사업운·신년사주':'사장님사주 총괄 사업운·신년사주 업그레이드';
   const rnd=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now()).replace(/-/g,'').slice(0,12);
   const pid=('saju-'+Date.now().toString(36)+'-'+rnd).toLowerCase(),v=lastR.v;
-  LSset('saju_pending_v1',{pid,v,product,base});
+  LSset('saju_pending_v1',{pid,v,product,base,buyer});
   const btns=['buy','buyp','buyup'].map(id=>$(id)).filter(Boolean);btns.forEach(b=>b.disabled=true);
   try{
     const resp=await PortOne.requestPayment({storeId:STORE_ID,channelKey:CHANNEL_KEY,paymentId:pid,orderName:name,totalAmount:amount,currency:'CURRENCY_KRW',payMethod:'CARD',redirectUrl:location.origin+location.pathname});
     if(!resp||resp.code){say(resp&&resp.message?resp.message:'결제가 취소됐어요.');return}
-    await confirmPay(pid,v,product,base);
+    await confirmPay(pid,v,product,base,buyer);
   }catch(x){say('결제창을 여는 중 문제가 생겼어요. 다시 시도해 주세요.')}
   finally{btns.forEach(b=>b.disabled=false)}
 }
@@ -9718,12 +9756,27 @@ $('buyp').addEventListener('click',()=>startPay('premium'));
     if(pend&&pend.pid===pid){
       showFor(pend.v);
       if(u.get('code')){say(u.get('message')||'결제가 취소됐어요.');return}
-      confirmPay(pid,pend.v,pend.product,pend.base);return;
+      confirmPay(pid,pend.v,pend.product,pend.base,pend.buyer);return;
     }
   }
   if(ORDER&&ORDER.v){const r=$('resume');r.innerHTML='결제한 사주 리포트가 있어요. <a href="#" id="resume_go"><b>이어 보기</b></a>';r.style.display='block';$('resume_go').addEventListener('click',e=>{e.preventDefault();showFor(ORDER.v)})}
 })();
 $('again').addEventListener('click',()=>goTo('top'));
+// 다시 열기: 서버가 돌려준 이용권으로 결제 화면을 복원
+function restoreFrom(j){
+  if(!j.v){say('결제 정보는 찾았지만 생년월일 기록이 없어요. 하단 연락처로 문의해 주세요.');return}
+  ORDER={token:j.token,v:j.v,left:j.left,test:j.test,pid:j.pid,product:j.product,amount:j.left&&j.left.amount};LSset('saju_order_v1',ORDER);
+  if(j.name){LSset('saju_name_v1',j.name);$('nm').value=j.name}
+  $('rst').open=false;showFor(j.v);setTimeout(()=>goTo('go-paid'),300);
+}
+{const m=location.hash.match(/^#open=([0-9a-f-]{36})$/);if(m){history.replaceState(null,'',location.pathname);
+  fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status',token:m[1]})}).then(r=>r.json()).then(j=>{if(j.ok)restoreFrom({...j,token:m[1]});else say(j.message||'링크가 올바르지 않아요.')}).catch(()=>say('인터넷 연결을 확인해 주세요.'))}}
+$('r_go').addEventListener('click',async()=>{
+  const q={action:'restore',phone:$('r_ph').value,name:$('r_nm').value,y:$('r_y').value,m:$('r_m').value,d:$('r_d').value};
+  $('r_err').textContent='';$('r_go').disabled=true;
+  try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)})).json();if(j.ok)restoreFrom(j);else $('r_err').textContent=j.message||'찾지 못했어요.'}
+  catch(_){$('r_err').textContent='인터넷 연결을 확인해 주세요.'}finally{$('r_go').disabled=false}
+});
 $('nm').value=NAME(); // 저장된 호칭 미리 채움
 if(ADMIN){const a=document.createElement('a');a.href='admin.html#admin='+ADMIN;a.textContent='관리자 통계';a.className='adminlink';document.body.appendChild(a)}
 if(ORDER&&!ORDER.amount)refreshLeft().then(()=>{if(lastR){renderPaid(lastR);buildNav()}}); // 예전 결제 기록에 결제액이 없으면 서버에서 받아 둠(업그레이드 차액 계산용)

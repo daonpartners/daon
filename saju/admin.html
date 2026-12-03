@@ -23,6 +23,8 @@ th{background:#efe8da;font-weight:700;position:sticky;top:0}
 .tag{display:inline-block;padding:0 6px;border-radius:6px;font-size:12px;background:#efe8da}.tag.t{background:#ddd;color:#555}.tag.p{background:#fbe9c8;color:#8a5a12}
 .err{background:#fde8e6;border:1px solid #f3b9b3;color:#8a1f17;padding:14px;border-radius:10px}
 .note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.sm{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+pre{white-space:pre-wrap;font:13.5px/1.6 inherit;margin:8px 0 0;max-height:360px;overflow:auto;background:#faf6ee;padding:10px;border-radius:8px}
 a{color:var(--red)}
 </style>
 </head>
@@ -31,7 +33,7 @@ a{color:var(--red)}
   <h1>사장님사주 관리자 통계</h1>
   <p class="meta" id="meta">불러오는 중…</p>
   <div id="app"></div>
-  <p class="note">· 방문·무료 풀이·결제 클릭은 날짜별 횟수만 셉니다(이름·생일·IP 저장 안 함). 관리자 링크로 연 화면과 미리보기는 세지 않아요.<br>· 매출은 시험 결제를 뺀 금액입니다. 이름·연락처 같은 구매자 정보는 결제대행사(포트원) 콘솔에서 확인하세요.<br>· 풀이 사용량은 최근 7일만 보여요(접속 기록은 개인정보처리방침에 따라 7일 뒤 삭제).</p>
+  <p class="note">· 방문·무료 풀이·결제 클릭은 날짜별 횟수만 셉니다(이름·생일·IP 저장 안 함). 관리자 링크로 연 화면과 미리보기는 세지 않아요.<br>· 매출은 시험 결제를 뺀 금액입니다. 이름·휴대폰·생년월일은 손님이 결제할 때 동의하고 넣은 정보이며, 풀이 글과 함께 결제일부터 1년 뒤 자동 삭제됩니다.<br>· 풀이 사용량은 최근 7일만 보여요(접속 기록은 개인정보처리방침에 따라 7일 뒤 삭제).</p>
   <p class="note"><a href="./" id="back">← 사장님사주로</a></p>
 </div>
 <script>
@@ -47,7 +49,8 @@ const dayOf=iso=>kst(iso).slice(0,10);
 const today=kst(new Date().toISOString()).slice(0,10);
 const back=d=>{const t=new Date(today+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10)};
 const PN={basic:'기본',premium:'총괄 사업운·신년사주',upgrade:'업그레이드(차액)'};
-const AN={report:'사업운 리포트',ask:'고민 질문',match:'궁합',month:'월간 리포트'};
+const AN={report:'사업운 리포트',ask:'고민 질문',match:'궁합',month:'월간 리포트'},KN={report:'맞춤 사업운 리포트',ask:'고민 답변',match:'궁합 풀이',month:'월간 리포트'};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const START={basic:{ask:3,match:1},premium:{ask:5,match:2}};
 let D=null,range=7;
 
@@ -80,12 +83,25 @@ function render(){
   const days=[];for(let i=0;i<Math.max(range,7);i++)days.push(back(i));
   h+=`<h2>날짜별</h2><div class="tw"><table><thead><tr><th>날짜</th><th>방문</th><th>무료 풀이</th><th>결제 칸 이동</th><th>결제창</th><th>결제</th><th>매출</th></tr></thead><tbody>${days.map(d=>{const o=real.filter(x=>dayOf(x.paid_at)===d),e=k=>D.events.filter(x=>x.ev===k&&x.day===d).reduce((a,x)=>a+x.n,0);return `<tr><td>${d}</td><td>${e('view')}</td><td>${e('calc')}</td><td>${e('paywall')}</td><td>${e('buy_basic')+e('buy_premium')+e('buy_up')}</td><td>${o.length}</td><td>${won(o.reduce((a,x)=>a+x.amount,0))}</td></tr>`}).join('')}</tbody></table></div>`;
   // 결제 목록
-  h+=`<h2>결제 목록 (최근 300건)</h2><div class="tw"><table><thead><tr><th>결제 시각</th><th>상품</th><th>금액</th><th>사업운 리포트</th><th>질문 사용</th><th>궁합 사용</th><th>월간 리포트</th><th>결제번호</th></tr></thead><tbody>${D.orders.map(o=>{const s=START[o.product];return `<tr><td>${kst(o.paid_at).slice(0,16).replace('T',' ')} ${o.test?'<span class="tag t">시험</span>':''}</td><td>${o.product==='premium'?'<span class="tag p">':'<span class="tag">'}${PN[o.product]||o.product}</span></td><td>${won(o.amount)}</td><td>${o.product==='upgrade'?'-':o.report_left===0?'받음':'아직'}</td><td>${s?`${s.ask-o.ask_left<0?0:s.ask-o.ask_left}/${s.ask}`:'-'}</td><td>${s?`${s.match-o.match_left<0?0:s.match-o.match_left}/${s.match}`:'-'}</td><td>${o.product==='premium'?(o.month_done||[]).length+'회':'-'}</td><td style="font-size:12px;color:#7a7068">${o.payment_id}</td></tr>`}).join('')||'<tr><td colspan="8" style="text-align:center">아직 결제가 없어요</td></tr>'}</tbody></table></div>`;
+  const bd=o=>o.birth&&o.birth.y?`${o.birth.cal==='lunar'?'음':'양'} ${o.birth.y}.${o.birth.m}.${o.birth.d}`:'-';
+  const ph=p=>p?p.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-';
+  h+=`<h2>결제 목록 (최근 300건)</h2><p class="note" style="margin:0 0 8px">'리포트'를 누르면 손님이 받은 풀이 글을 보고 복사할 수 있어요. '다시 열기 링크'를 복사해 카톡·문자로 보내면 손님이 새 기기에서 그대로 열어요(링크를 받은 사람은 누구나 열 수 있으니 본인에게만 보내세요).</p><div class="tw"><table><thead><tr><th>결제 시각</th><th>이름</th><th>휴대폰</th><th>생년월일</th><th>상품</th><th>금액</th><th>사업운 리포트</th><th>질문 사용</th><th>궁합 사용</th><th>월간 리포트</th><th>보내기</th><th>결제번호</th></tr></thead><tbody>${D.orders.map(o=>{const s=START[o.product];return `<tr><td>${kst(o.paid_at).slice(0,16).replace('T',' ')} ${o.test?'<span class="tag t">시험</span>':''}</td><td>${esc(o.buyer_name||'-')}</td><td>${ph(o.buyer_phone)}</td><td>${bd(o)}</td><td>${o.product==='premium'?'<span class="tag p">':'<span class="tag">'}${PN[o.product]||o.product}</span></td><td>${won(o.amount)}</td><td>${o.product==='upgrade'?'-':o.report_left===0?'받음':'아직'}</td><td>${s?`${s.ask-o.ask_left<0?0:s.ask-o.ask_left}/${s.ask}`:'-'}</td><td>${s?`${s.match-o.match_left<0?0:s.match-o.match_left}/${s.match}`:'-'}</td><td>${o.product==='premium'?(o.month_done||[]).length+'회':'-'}</td><td>${o.product==='upgrade'?'-':`<button class="sm" data-rep="${o.token}">리포트</button> <button class="sm" data-link="${o.token}">다시 열기 링크</button>`}</td><td style="font-size:12px;color:#7a7068">${o.payment_id}</td></tr>`}).join('')||'<tr><td colspan="12" style="text-align:center">아직 결제가 없어요</td></tr>'}</tbody></table></div><div id="repview"></div>`;
   // 풀이 사용량
   const ad=Object.keys(D.ai).sort().reverse();
   h+=`<h2>풀이 사용량 (최근 7일)</h2><div class="tw"><table><thead><tr><th>날짜</th>${Object.values(AN).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${ad.map(d=>`<tr><td>${d}</td>${Object.keys(AN).map(k=>`<td>${D.ai[d][k]||0}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5" style="text-align:center">기록 없음</td></tr>'}</tbody></table></div>`;
   $('app').innerHTML=h;
   $('app').querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{range=+b.dataset.r;render()}));
+  $('app').querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',async()=>{const u=`https://daon.io.kr/saju/#open=${b.dataset.link}`;try{await navigator.clipboard.writeText(u);b.textContent='복사됨'}catch(_){prompt('이 주소를 복사하세요',u)}}));
+  $('app').querySelectorAll('[data-rep]').forEach(b=>b.addEventListener('click',()=>showRep(b.dataset.rep)));
+}
+async function showRep(ot){
+  const o=D.orders.find(x=>x.token===ot)||{},box=$('repview');box.innerHTML='<p class="note">불러오는 중…</p>';box.scrollIntoView({behavior:'smooth'});
+  try{
+    const j=await (await fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'admin_reports',token:TOKEN,order:ot})})).json();
+    if(!j.ok){box.innerHTML='<p class="err">불러오지 못했어요.</p>';return}
+    box.innerHTML=`<h2>${esc(o.buyer_name||'')} 손님 풀이 ${j.reports.length}건</h2>${j.reports.map((x,i)=>`<div class="c" style="margin-bottom:10px"><b>${KN[x.kind]||x.kind}${x.q?' · '+esc(x.q):''}</b> <small>${kst(x.created_at).slice(0,16).replace('T',' ')}</small> <button class="sm" data-cp="${i}">글 복사</button><pre>${esc(x.body)}</pre></div>`).join('')||'<p class="note">저장된 풀이가 없어요. (저장 기능을 넣기 전 결제이거나, 아직 풀이를 받지 않았어요)</p>'}`;
+    box.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',async()=>{const t=j.reports[+b.dataset.cp].body.replace(/\{([^{}]*)\}/g,'($1)');try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(_){prompt('복사하세요',t)}}));
+  }catch(_){box.innerHTML='<p class="err">인터넷 연결을 확인해 주세요.</p>'}
 }
 load();
 }
