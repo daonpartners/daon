@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>관리자 통계 · 사장님사주</title>
+<title>관리자 통계 · 사장운</title>
 <style>
 :root{--ink:#2a2420;--mute:#7a7068;--line:#e3dccd;--card:#fff;--red:#c8322a;--gold:#b8862e}
 body{margin:0;background:#f7f3ea;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
@@ -30,11 +30,11 @@ a{color:var(--red)}
 </head>
 <body>
 <div class="w">
-  <h1>사장님사주 관리자 통계</h1>
+  <h1>사장운 관리자 통계</h1>
   <p class="meta" id="meta">불러오는 중…</p>
   <div id="app"></div>
   <p class="note">· 방문·무료 풀이·결제 클릭은 날짜별 횟수만 셉니다(이름·생일·IP 저장 안 함). 관리자 링크로 연 화면과 미리보기는 세지 않아요.<br>· 매출은 시험 결제를 뺀 금액입니다. 이름·휴대폰·생년월일은 손님이 결제할 때 동의하고 넣은 정보이며, 풀이 글과 함께 결제일부터 1년 뒤 자동 삭제됩니다.<br>· 풀이 사용량은 최근 7일만 보여요(접속 기록은 개인정보처리방침에 따라 7일 뒤 삭제).</p>
-  <p class="note"><a href="./" id="back">← 사장님사주로</a></p>
+  <p class="note"><a href="./" id="back">← 사장운로</a></p>
 </div>
 <script>
 {
@@ -55,7 +55,7 @@ const START={basic:{ask:3,match:1},premium:{ask:5,match:2}};
 let D=null,range=7;
 
 async function load(){
-  if(!TOKEN){$('meta').textContent='';$('app').innerHTML='<p class="err">관리자 링크로 열어 주세요. (사장님사주 관리자 화면 왼쪽 아래 "관리자 통계" 버튼)</p>';return}
+  if(!TOKEN){$('meta').textContent='';$('app').innerHTML='<p class="err">관리자 링크로 열어 주세요. (사장운 관리자 화면 왼쪽 아래 "관리자 통계" 버튼)</p>';return}
   $('back').href='./#admin='+TOKEN;
   try{
     const r=await fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'admin',token:TOKEN})});

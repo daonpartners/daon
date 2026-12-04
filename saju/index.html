@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>사장님사주 · 사업하는 사람을 위한 사주</title>
+<title>사장운 · 사업하는 사람을 위한 AI 사주</title>
 <meta name="description" content="생년월일만 넣으면 사주 여덟 글자, 장사 체질, 2027년 정미년 사업 흐름을 바로 보여드려요. 자영업자·창업 예정자를 위한 사주.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="사장님사주">
-<meta property="og:title" content="사장님사주 · 사업하는 사람을 위한 사주">
+<meta property="og:site_name" content="사장운">
+<meta property="og:title" content="사장운 · 사업하는 사람을 위한 AI 사주">
 <meta property="og:description" content="잘 버텨오셨습니다. 2027년은 사장님 차례입니다. 사주에 적힌 2027 성공비법을 무료로 확인하세요.">
 <meta property="og:url" content="https://daon.io.kr/saju/">
 <link rel="canonical" href="https://daon.io.kr/saju/">
@@ -269,6 +269,7 @@ footer a{color:inherit}
 .nyart figcaption{margin-top:10px;text-align:center;font:700 13px "Nanum Myeongjo",serif;letter-spacing:.12em;color:#d9bf86}
 .sparks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .sparks i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#f6d78a;box-shadow:0 0 8px 2px rgba(246,215,138,.7);opacity:0}
+.brandln{margin:0 0 12px;display:flex;align-items:baseline;gap:8px;color:#e2c27e}.brandln b{font:900 22px "Nanum Myeongjo",serif;letter-spacing:1px;color:#f3d68e}.brandln span{font-size:12.5px;opacity:.85}
 .ny{display:inline-flex;align-items:center;gap:10px;margin:0 0 4px;padding:6px 14px 6px 6px;border:1px solid rgba(232,192,112,.45);border-radius:999px;background:rgba(200,50,42,.18)}
 .nyy{padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#f3d68e,#d4a94f 55%,#b8862e);color:#2a1d12;font:800 14px "Noto Sans KR",sans-serif;letter-spacing:.04em}
 .nyt{font:700 clamp(13px,3.2vw,15px) "Nanum Myeongjo",serif;background:linear-gradient(90deg,#e8c070 0%,#fff3cf 45%,#e8c070 60%,#e8c070 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -315,6 +316,7 @@ footer a{color:inherit}
   <div class="sparks" id="sparks" aria-hidden="true"></div>
   <div class="hin">
     <div>
+      <p class="brandln"><b>사장운</b><span>사업하는 사람을 위한 AI 사주</span></p>
       <p class="ny"><span class="nyy">2027</span><span class="nyt">丁未年 · 새해 복 많이 받으세요</span></p>
       <p class="hq" aria-live="polite"><span id="hq">사주에 적힌 2027 성공비법</span></p>
       <h1><span class="l1">잘 버텨오셨습니다.</span><span class="l2"><em>2027년은 사장님 차례</em>입니다</span></h1>
@@ -9355,15 +9357,15 @@ async function savePDF(r,btn){
   let reps=[];if(tok)try{const j=await (await fetch(PAY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'reports',token:tok})})).json();if(j.ok)reps=j.reports||[]}catch(_){}
   const body=t=>blocks(t.split('\n')),nm=NAME()?NAME()+' 사장님':'사장님',V=r.V||verdict(r),M=moneyVessel(r);
   const sec=(h,c)=>`<section><h2>${h}</h2>${c}</section>`;
-  const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>사장님사주 리포트 - ${esc(nm)}</title><style>body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#222;line-height:1.65;max-width:720px;margin:0 auto;padding:28px 22px;font-size:11pt}h1{font-size:20pt;margin:0}h2{font-size:14pt;border-bottom:2px solid #c8322a;padding-bottom:4px;margin:28px 0 10px;break-after:avoid}h3{font-size:12pt;margin:16px 0 6px}section{break-inside:auto}.cover{border:2px solid #222;padding:22px;margin-bottom:18px}.tag{display:inline-block;border:1px solid #c8322a;color:#c8322a;border-radius:6px;padding:0 6px;font-size:9.5pt;margin-right:4px}.yr{display:flex;gap:12px;border-bottom:1px solid #eee;padding:6px 0}.yr>div:first-child{min-width:80px}.ybar,.st{display:none}.rels>div{border-left:3px solid #c8322a;padding-left:8px;margin:6px 0}.note,small{color:#666;font-size:9.5pt}.foot{margin-top:30px;font-size:9pt;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{padding:0}}</style></head><body>
-    <div class="cover"><h1>${esc(nm)} 사업운 리포트</h1><p>사장님사주 · daon.io.kr/saju<br>양력 ${r.solar} · ${r.P.map(p=>p?STH[p[0]]+BRH[p[1]]:'').filter(Boolean).join(' ')}<br>만든 날 ${new Date().toLocaleDateString('ko-KR')}</p><p><b>${esc(V.type)}</b><br>${esc(V.typeTxt)}</p></div>
+  const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>사장운 리포트 - ${esc(nm)}</title><style>body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#222;line-height:1.65;max-width:720px;margin:0 auto;padding:28px 22px;font-size:11pt}h1{font-size:20pt;margin:0}h2{font-size:14pt;border-bottom:2px solid #c8322a;padding-bottom:4px;margin:28px 0 10px;break-after:avoid}h3{font-size:12pt;margin:16px 0 6px}section{break-inside:auto}.cover{border:2px solid #222;padding:22px;margin-bottom:18px}.tag{display:inline-block;border:1px solid #c8322a;color:#c8322a;border-radius:6px;padding:0 6px;font-size:9.5pt;margin-right:4px}.yr{display:flex;gap:12px;border-bottom:1px solid #eee;padding:6px 0}.yr>div:first-child{min-width:80px}.ybar,.st{display:none}.rels>div{border-left:3px solid #c8322a;padding-left:8px;margin:6px 0}.note,small{color:#666;font-size:9.5pt}.foot{margin-top:30px;font-size:9pt;color:#888;border-top:1px solid #ddd;padding-top:8px}@media print{body{padding:0}}</style></head><body>
+    <div class="cover"><h1>${esc(nm)} 사업운 리포트</h1><p>사장운 · daon.io.kr/saju<br>양력 ${r.solar} · ${r.P.map(p=>p?STH[p[0]]+BRH[p[1]]:'').filter(Boolean).join(' ')}<br>만든 날 ${new Date().toLocaleDateString('ko-KR')}</p><p><b>${esc(V.type)}</b><br>${esc(V.typeTxt)}</p></div>
     ${reps.length?reps.map(x=>sec(`${KN[x.kind]||x.kind}${x.kind==='ask'&&x.q?' · '+esc(x.q):x.kind==='month'?' · '+x.q+'월':x.kind==='match'&&x.q?' · '+esc(x.q):''}`,body(x.body))).join(''):'<p class="note">아직 받은 AI 리포트가 없어요. 사업운 리포트를 받은 뒤 다시 저장하면 함께 담겨요.</p>'}
     ${sec('돈 그릇과 새는 구멍',`<p><span class="tag">${M.size}</span> ${M.sizeTxt}</p>${M.inflow.map(x=>`<p>${x}</p>`).join('')}<div class="rels">${M.leaks.map(([k,d,f])=>`<div><b>${k}</b> ${d} 막는 법: ${f}</div>`).join('')}</div>`)}
     ${sec('지난 10년 돌아보기',`<div>${pastYears(r).map(pastLine).join('')}</div>`)}
     ${sec('평생 사업 흐름 (10년 대운)',lifeHTML(r))}
     ${sec('2027~2031 5년 사업 흐름',fiveHTML(r))}
     ${sec('2027년 달마다 매출 흐름',`<div>${monthly(r).map(x=>`<div class="yr"><div><b>${x.m}월</b> ${STH[x.ms]}${BRH[x.mb]}</div><div>${x.ss} · ${MTXT[x.ss]}</div></div>`).join('')}</div>`)}
-    <p class="foot">사주 풀이는 전통 명리 해석을 정리한 참고 자료이며, 투자·법률·세무 판단을 대신하지 않습니다. 다온파트너스 · 사장님사주</p></body></html>`;
+    <p class="foot">사주 풀이는 전통 명리 해석을 정리한 참고 자료이며, 투자·법률·세무 판단을 대신하지 않습니다. 다온파트너스 · 사장운</p></body></html>`;
   btn.disabled=false;btn.textContent='리포트 PDF로 저장';
   const w=window.open('','_blank');if(!w){say('팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요.');return}
   w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(_){}},600);
@@ -9899,7 +9901,7 @@ async function startPay(product,fam){
   const base=(product==='upgrade'||product==='family')&&ORDER?ORDER.token:undefined;hit(product==='premium'?'buy_premium':product==='upgrade'?'buy_up':'buy_basic');
   const amount=product==='family'?FAM_PRICE:product==='premium'?PREMIUM_PRICE:product==='upgrade'?PREMIUM_PRICE-(ORDER&&(ORDER.amount||(ORDER.left&&ORDER.left.amount))||0):curPrice();
   if(product==='upgrade'&&(!base||!(amount>0&&amount<PREMIUM_PRICE))){say('이용권 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.');return}
-  const name=product==='family'?'사장님사주 가족 사업운 추가':product==='basic'?'사장님사주 상세 리포트':product==='premium'?'사장님사주 총괄 사업운·신년사주':'사장님사주 총괄 사업운·신년사주 업그레이드';
+  const name=product==='family'?'사장운 가족 사업운 추가':product==='basic'?'사장운 상세 리포트':product==='premium'?'사장운 총괄 사업운·신년사주':'사장운 총괄 사업운·신년사주 업그레이드';
   const rnd=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now()).replace(/-/g,'').slice(0,12);
   const pid=('saju-'+Date.now().toString(36)+'-'+rnd).toLowerCase(),v=product==='family'?fam.v:lastR.v;
   LSset('saju_pending_v1',{pid,v,product,base,buyer});
